@@ -131,7 +131,7 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <label class="ck"><input type="checkbox" id="shore" checked>Hiện giàn chống sàn</label>
 
   <h2>Cẩu tháp, gông và cần phân phối</h2>
-  <p class="mut">Theo bản vẽ BPTC gông cẩu tháp PA2 (04/12/2026) tòa CC01, CC02: CT6 WA-6015-8A R50, CT7 TC7525-16D R60, CT8 LT6520-10 R50, CT9 XGT6515B-10S R60. CT10 QTZ125 R60, CT11 QTZ160 R50 (tòa CC03) chưa có bản vẽ bước: chiều cao và gông là giả định. Đốt màu cam là đốt nâng ở bước đang xem, gông đỏ tươi là gông mới lắp.</p>
+  <p class="mut">Theo bản vẽ BPTC gông cẩu tháp PA2 (04/12/2026) tòa CC01, CC02: CT6 WA-6015-8A R50, CT7 TC7525-16D R60 (có đỉnh tháp, cáp giằng), CT8 LT6520-10 R50, CT9 XGT6515B-10S R60. CT10 QTZ125 R60, CT11 QTZ160 R50 (tòa CC03) chưa có bản vẽ bước: chiều cao và gông là giả định. Đốt màu cam là đốt nâng ở bước đang xem, gông đỏ tươi là gông mới lắp.</p>
   <label class="ck"><input type="checkbox" id="sCT" checked>Hiện cẩu tháp và gông</label>
   <label class="ck"><input type="checkbox" id="sCPB" checked>Cần phân phối bê tông CPB1–CPB4</label>
   <p class="mut">Theo BPTC cần phân phối CC01, CC02 (03/12/2026): tầm với R32, lỗ chờ từ tầng 4 đến tầng 24, gông ở 3 sàn trên cùng và leo theo tiến độ từng khu. Tên CPB1–CPB4 do trang tự đặt.</p>
@@ -530,7 +530,7 @@ function buildEquip() {
 // n[s] = số đốt thân (dài sl) ở bước s+1; nb = số thân cơ bản 7.5m; ties: [tầng gông, bước bắt đầu]; auto = cẩu chưa có bản vẽ bước (giả định)
 const CRANES = [
   {k: "CT6", m: "WA-6015-8A", c: "#d97706", x: 197.84, y: -60.45, R: 50, dir: 93, nb: 1, sl: 2.8, n: [6, 6, 10, 10, 15, 15, 15, 17, 17, 19, 20, 20, 24, 24, 24, 24, 24, 24, 27, 32, 32, 32, 35, 35], ties: [[6, 5], [11, 9], [16, 15], [19, 20], [23, 23]], z0: -2},
-  {k: "CT7", m: "TC7525-16D", c: "#b45309", x: 195.69, y: 9.17, R: 60, dir: -90, nb: 1, sl: 3, n: [7, 15, 15, 15, 15, 15, 21, 21, 21, 21, 21, 21, 27, 27, 27, 27, 27, 32, 32, 32, 32, 37, 37, 37], ties: [[3, 2], [9, 6], [14, 11], [18, 17], [23, 22]], z0: -2},
+  {k: "CT7", m: "TC7525-16D", cap: 1, c: "#b45309", x: 195.69, y: 9.17, R: 60, dir: -90, nb: 1, sl: 3, n: [7, 15, 15, 15, 15, 15, 21, 21, 21, 21, 21, 21, 27, 27, 27, 27, 27, 32, 32, 32, 32, 37, 37, 37], ties: [[3, 2], [9, 6], [14, 11], [18, 17], [23, 22]], z0: -2},
   {k: "CT8", m: "LT6520-10", c: "#a16207", x: 100.91, y: 9.17, R: 50, dir: -72, nb: 2, sl: 3, n: [6, 11, 11, 11, 11, 11, 11, 20, 20, 20, 20, 20, 20, 20, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27], ties: [[3, 2], [9, 6], [13, 11], [17, 14], [22, 22]], z0: -2},
   {k: "CT9", m: "XGT6515B-10S", c: "#c2410c", x: 136.32, y: -61.42, R: 60, dir: 124, nb: 1, sl: 3, n: [10, 10, 10, 10, 17, 17, 17, 17, 17, 24, 24, 24, 24, 24, 24, 24, 24, 26, 26, 26, 34, 34, 34, 34], ties: [[6, 5], [12, 9], [17, 14], [21, 21], [24, 24]], z0: -2},
   {k: "CT10", m: "QTZ125", c: "#92400e", x: 13.72, y: 8.92, R: 60, dir: -59, nb: 1, sl: 2.8, auto: [5, 10, 15, 20], z0: -2},
@@ -659,6 +659,20 @@ function crane(c, s) {
   for (const s2 of [-1, 1]) for (const hz of [.5, 1.0]) hb(-.6, s2 * (cy + .05), cz1 + hz, -CL, s2 * (cy + .05), cz1 + hz, .04, RAIL);
   // lan can sàn mâm quay
   for (const [ax, ay, bx, by] of [[-1.7, -1.5, 1.7, -1.5], [1.7, -1.5, 1.7, 1.5], [-1.7, 1.5, 1.7, 1.5]]) for (const hz of [.55, 1.1]) hb(ax, ay, .8 + hz, bx, by, .8 + hz, .045, RAIL);
+  // cẩu có đỉnh tháp (CT7 TC7525-16D theo bản vẽ): chóp tháp 4 chân + cáp giằng (cáp cương) đỡ cần chính và cần đối trọng
+  if (c.cap) {
+    const Hh = 11, apZ = .8 + Hh, lg = [[-1.1, -1.1], [1.1, -1.1], [1.1, 1.1], [-1.1, 1.1]], tp = .3, sc = t => 1 - (1 - tp) * t;
+    for (let f = 0; f < 4; f++) {
+      const [x, y] = lg[f], [x2, y2] = lg[(f + 1) % 4]; hb(x, y, .8, x * tp, y * tp, apZ, .17);
+      for (const t of [.3, .62, 1]) hb(x * sc(t), y * sc(t), .8 + Hh * t, x2 * sc(t), y2 * sc(t), .8 + Hh * t, .08);
+      hb(x, y, .8, x2 * sc(.3), y2 * sc(.3), .8 + Hh * .3, .07); hb(x * sc(.3), y * sc(.3), .8 + Hh * .3, x2 * sc(.62), y2 * sc(.62), .8 + Hh * .62, .07);
+      hb(x * sc(.62), y * sc(.62), .8 + Hh * .62, x2 * sc(1), y2 * sc(1), apZ, .07);
+    }
+    hb(-.6, 0, apZ + .25, .6, 0, apZ + .25, .32, GRY); // puli đỉnh tháp
+    const topZ = x => jz1 - (jz1 - jz0) * .45 * Math.min(1, (x - x0) / (c.R - x0));
+    for (const fx of [.42, .78]) { const x = c.R * fx; for (const dy of [-.18, .18]) hb(0, dy, apZ, x, dy, topZ(x), .06, 0x4a5056); }
+    for (const s2 of [-1, 1]) hb(0, s2 * .25, apZ, -CL + 1, s2 * cy, cz1, .06, 0x4a5056);
+  }
   const hm = members(H2); hd.add(hm);
   for (const [x, y, z, L, W, grp] of decks) { const d = new THREE.Mesh(new THREE.BoxGeometry(L, W, .08), solid(0x8d939a)); d.position.set(x, y, z); (grp || g).add(d); }
   // khối đối trọng treo cuối cần (đen), tời và tủ điện trên cần đối trọng
