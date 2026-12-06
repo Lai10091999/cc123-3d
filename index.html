@@ -58,6 +58,21 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .tl button.on>span{-webkit-line-clamp:unset}
 .tl button>span b{font-weight:600;color:var(--ink)}
 .tl .hz small{color:#2b8a3e}
+.lib{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.lib article{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.lib .ty{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font:700 11px/1 system-ui;color:#fff;background:#868e96}
+.lib .ty.dwg,.lib .ty.dxf{background:#c2410c}.lib .ty.ifc,.lib .ty.skp{background:#1971c2}.lib .ty.pdf{background:#c92a2a}.lib .ty.edb{background:#5f3dc4}.lib .ty.url{background:#2b8a3e}
+.lib .bd{flex:1;min-width:0}
+.lib b{display:block;font-size:14px;line-height:1.3}
+.lib code{display:block;font:11px/1.35 ui-monospace,Consolas,monospace;color:var(--mut);overflow-wrap:anywhere;margin-top:2px}
+.lib p{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}
+.lib .lk{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}
+.lib .lk a{color:var(--acc);font-weight:600}
+.lib .del{min-height:26px;padding:0 9px;font-size:12px;box-shadow:none}
+.lib .none{padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut);font-size:13px}
+.libf{display:grid;grid-template-columns:1fr auto;gap:6px;border-top:1px solid var(--line);padding:10px 0 4px}
+.libf p{grid-column:1/-1}.libf #libN{grid-column:1/-1}
+.libf input{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
 #panel.hide{display:none}
 
 .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
@@ -146,6 +161,7 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <button data-g="tb" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 3v18M8.5 9l2-2 2 2M11.5 15l2 2 2-2"/></svg><span>Thiết bị</span></button>
   <button data-g="ht" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Hiển thị</span></button>
   <button data-g="as" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Ánh sáng</span></button>
+  <button data-g="lib" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM9 4h4v16H9z"/><path d="M14.5 5.2l3.8-1 3.9 15-3.8 1z"/><path d="M4 8h4M9 8h4M4 16h4M9 16h4"/></svg><span>Thư viện</span></button>
 </nav>
 <aside id="panel" aria-label="Bảng điều khiển">
 <div class="grp" data-g="tien">
@@ -254,6 +270,20 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <label class="ck"><input type="checkbox" id="rot">Tự xoay quanh công trình</label>
   <p class="mut">Kéo chuột trái để xoay, chuột phải hoặc Shift + kéo để di chuyển, lăn chuột để phóng to.</p>
   </div>
+</div>
+<div class="grp" data-g="lib" hidden>
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Thư viện hồ sơ"><button role="tab" data-t="kt" class="on">Kiến trúc</button><button role="tab" data-t="kc">Kết cấu</button><button role="tab" data-t="bp">BPTC</button><button role="tab" data-t="mh">Mô hình 3D</button><button role="tab" data-t="kh">Khác</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="kt"><div class="lib" data-c="kt"></div></div>
+  <div class="tp" data-t="kc" hidden><div class="lib" data-c="kc"></div></div>
+  <div class="tp" data-t="bp" hidden><div class="lib" data-c="bp"></div></div>
+  <div class="tp" data-t="mh" hidden><div class="lib" data-c="mh"></div></div>
+  <div class="tp" data-t="kh" hidden><div class="lib" data-c="kh"></div></div>
+  <form id="libF" class="libf" autocomplete="off">
+    <p class="mut" style="margin:0 0 6px">Thêm tài liệu vào mục đang xem (dán link OneDrive, Google Drive…). Tài liệu thêm ở đây chỉ lưu trên máy này.</p>
+    <input id="libN" placeholder="Tên tài liệu" required maxlength="120" aria-label="Tên tài liệu">
+    <input id="libU" type="url" placeholder="https://…" required aria-label="Đường link">
+    <button type="submit">Thêm</button>
+  </form>
 </div>
 </aside>
 
@@ -885,7 +915,7 @@ function checkStep(s) {
   }
   return { st, iss, pairs, bad, warn, nBad: iss.filter(x => x.lv === 'bad').length, nWr: iss.filter(x => x.lv !== 'bad').length };
 }
-const esc = t => t.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
+const esc = t => String(t).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
 // mặt cắt bước s: trục cao độ các tầng, sàn đang thi công (cam), mỗi cẩu một cột theo tỷ lệ
 let CK_ZMAX = 0;
 function ckSvg(s, W, Hp, big) {
@@ -1414,6 +1444,39 @@ document.querySelectorAll('#panel .tabs').forEach(t => t.addEventListener('click
 document.querySelectorAll('#panel .px').forEach(b => b.addEventListener('click', () => { panel.classList.add('hide'); railSync(); }));
 $('tog').addEventListener('click', () => { panel.classList.toggle('hide'); if (!panel.classList.contains('hide')) document.querySelectorAll('#panel .grp').forEach(d => d.hidden = d.dataset.g !== curG); railSync(); });
 railSync();
+// thư viện hồ sơ: các bản vẽ đã dùng để dựng trang (file gốc lưu trên máy) + tài liệu người xem tự thêm link (lưu trên máy đó)
+const LIB = [
+  { c: 'kt', n: 'Mặt bằng tổng thể tầng 1', f: 'CC123-CC-KT-1004-MẶT BẰNG TỔNG THỂ TẦNG 1.dwg', d: '06/12/2026', u: 'Ranh tầng hầm, mặt bằng khu đất' },
+  { c: 'kt', n: 'Mặt đứng', f: 'CC123-CC-KT-2000-MẶT ĐỨNG.dxf', d: '06/12/2026', u: 'Đối chiếu cao độ tầng, mái, tum' },
+  { c: 'bp', n: 'BPTC gông cẩu tháp PA2 – CC01, CC02', f: '261204_CC0102_BPTC GONG CAU THAP_PA 2.dxf', d: '04/12/2026', u: 'Vị trí 6 cẩu tháp, 24 bước phối cẩu, số đốt, tầng gông' },
+  { c: 'bp', n: 'BPTC cần phân phối bê tông – CC01, CC02', f: '261203_CC01,02_BV_BPTC Cần phân phối.dwg', d: '03/12/2026', u: 'Vị trí CPB1–CPB4, tầm với R32' },
+  { c: 'bp', n: 'BPTC vận thăng – CC01, CC02', f: '27102026_BV_CC01,02_BPTC Vận thăng.dxf', d: '27/10/2026', u: 'Vị trí vận thăng VT1–VT4' },
+  { c: 'bp', n: 'Mô hình tính cần phân phối CPP1–4', f: 'CPP1234-CC01,02-31-11-2026.EDB', d: '02/12/2026', u: 'Mô hình ETABS, chưa dùng trong trang' },
+  { c: 'mh', n: 'Mô hình kết cấu 3D CC1-2-3 (IFC)', f: '3D CC1-2-3 (0713).ifc', d: '06/12/2026', u: 'Hình học sàn, cột, vách, dầm, cầu thang của trang này' },
+  { c: 'mh', n: 'Mô hình SketchUp CC1-2-3', f: '3D CC1-2-3 (0713).skp', d: '06/12/2026', u: 'Bản SketchUp cùng mô hình' },
+];
+const LIBK = 'cc123-lib-v1';
+let libMine = []; try { libMine = JSON.parse(localStorage.getItem(LIBK)) || []; } catch (e) { }
+const libCur = () => document.querySelector('.grp[data-g=lib] .tabs button.on').dataset.t;
+function libUI() {
+  document.querySelectorAll('.lib[data-c]').forEach(box => {
+    const c = box.dataset.c;
+    const a = LIB.filter(x => x.c === c).map(x => { const ext = x.f.split('.').pop().toLowerCase();
+      return `<article><span class="ty ${ext}">${ext.toUpperCase()}</span><div class="bd"><b>${esc(x.n)}</b><code>${esc(x.f)}</code><p>Ngày: ${x.d} · Dùng cho: ${esc(x.u)}</p>`
+        + `<div class="lk">${x.l ? `<a href="${esc(x.l)}" target="_blank" rel="noopener">Mở tài liệu ↗</a>` : '<span class="mut">File gốc lưu trên máy, chưa có link</span>'}</div></div></article>`; });
+    const m = libMine.map((x, i) => [x, i]).filter(([x]) => x.c === c).map(([x, i]) =>
+      `<article><span class="ty url">LINK</span><div class="bd"><b>${esc(x.n)}</b><code>${esc(x.l)}</code><div class="lk"><a href="${esc(x.l)}" target="_blank" rel="noopener">Mở tài liệu ↗</a><button class="del" data-i="${i}" aria-label="Xoá ${esc(x.n)}">Xoá</button></div></div></article>`);
+    box.innerHTML = a.concat(m).join('') || '<div class="none">Chưa có tài liệu trong mục này.</div>';
+  });
+}
+document.querySelector('.grp[data-g=lib]').addEventListener('click', e => { const b = e.target.closest('.del'); if (!b) return; libMine.splice(+b.dataset.i, 1); try { localStorage.setItem(LIBK, JSON.stringify(libMine)); } catch (er) { } libUI(); });
+$('libF').addEventListener('submit', e => {
+  e.preventDefault(); const n = $('libN').value.trim(), l = $('libU').value.trim();
+  if (!n || !/^https?:\/\//i.test(l)) { $('libU').focus(); return; }
+  libMine.push({ c: libCur(), n, l }); try { localStorage.setItem(LIBK, JSON.stringify(libMine)); } catch (er) { }
+  $('libN').value = ''; $('libU').value = ''; libUI();
+});
+libUI();
 // thanh biểu tượng và thẻ nổi nằm ngay dưới thanh tiêu đề (cao thay đổi khi nút góc nhìn xuống dòng)
 const setTop = () => document.documentElement.style.setProperty('--top', (innerWidth <= 720 ? 0 : Math.round($('bar').getBoundingClientRect().bottom + 10)) + 'px');
 setTop(); addEventListener('resize', setTop);
