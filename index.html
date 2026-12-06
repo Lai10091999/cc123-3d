@@ -369,10 +369,22 @@ const SCAF_OUT = {"B0":[[[13.5,-56],[15.5,-56],[15.5,-55],[63.5,-55.5],[63.5,-38
 const scafLoops = i => i <= 4 ? SCAF_OUT.B0 : SCAF_OUT.T;
 const segDist = (x, y, L) => { let d = 1e9; for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(a[0] + t * ex - x, a[1] + t * ey - y)); } return d; };
 const GAP = 1.55, LEGIN = 0.30, BAY = 1.72, LIFT = 1.8;
+// đầu bao che ở sàn đang thi công (theo ảnh hiện trường): tấm chắn kín màu trắng xám cao 2.6 m, khung cột + thanh ngang sơn xanh dương,
+// luôn nằm trên cùng của lưới và nâng theo mỗi lần nâng bao che
+const TOPB = 2.6, blueMat = new THREE.MeshLambertMaterial({ color: 0x1c5aa6 }); blueMat.userData.keep = true;
+let topPanM = null;
+const topPanMat = () => {
+  if (topPanM) return topPanM;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#e4e8ec'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#cfd5db'; for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 3, 128);
+  g.fillStyle = '#b9c1c9'; g.fillRect(0, 0, 4, 128); g.fillRect(0, 62, 128, 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+  topPanM = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); topPanM.userData.keep = true; return topPanM;
+};
 function buildScaffold() {
   disposeTree(scaf); scaf.clear(); if (S.sc === 'off') return;
   if (!bannerMat) makeBanner();
-  const net = [], nuv = [], pipe = [], brace = [], plank = [], ban = [], buv = [], cab = [], RB = [], DK = [], PL = [];
+  const tpan = [], tuv = [], BL = [], net = [], nuv = [], pipe = [], brace = [], plank = [], ban = [], buv = [], cab = [], RB = [], DK = [], PL = [];
   const quad = (A, a, b, z0, z1) => A.push(a[0], a[1], z0, b[0], b[1], z0, b[0], b[1], z1, a[0], a[1], z0, b[0], b[1], z1, a[0], a[1], z1);
   const L2 = (A, x0, y0, z0, x1, y1, z1) => A.push(x0, y0, z0, x1, y1, z1);
   const baseOf = (i, zk) => {
@@ -399,7 +411,19 @@ function buildScaffold() {
           if (S.sc === 'climb') lo = Math.max(s0, LV[Math.max(2, z.P - S.climbN + 1)]);
           if (hi <= lo + .05) continue;
           const u0 = (s + len * t0) / 1.8, u1 = (s + len * t1) / 1.8;
-          if (S.net) { quad(net, an, bn, lo, hi); nuv.push(u0, lo / LIFT, u1, lo / LIFT, u1, hi / LIFT, u0, lo / LIFT, u1, hi / LIFT, u0, hi / LIFT); }
+          // tấm chắn kín đầu bao che: chỉ khi lưới đang lên tới đỉnh của khu (tầng chứa đỉnh có giáo)
+          let iz = 2; for (let q = 2; q <= 26; q++) if (LV[q] < zt - .01) iz = q;
+          const zb = zt - TOPB, tb = scafAt(iz) && hi > zb + .02, nTop = tb ? Math.max(lo, zb) : hi;
+          if (S.net && nTop > lo + .05) { quad(net, an, bn, lo, nTop); nuv.push(u0, lo / LIFT, u1, lo / LIFT, u1, nTop / LIFT, u0, lo / LIFT, u1, nTop / LIFT, u0, nTop / LIFT); }
+          if (tb) {
+            const p0 = Math.max(lo, zb), w0 = (s + len * t0) / 1.25, w1 = (s + len * t1) / 1.25, v0 = (p0 - zb) / TOPB, v1 = (hi - zb) / TOPB;
+            quad(tpan, an, bn, p0, hi); tuv.push(w0, v0, w1, v0, w1, v1, w0, v0, w1, v1, w0, v1);
+            const bl2 = Math.hypot(bn[0] - an[0], bn[1] - an[1]), cx = (an[0] + bn[0]) / 2 + nx * .06, cy = (an[1] + bn[1]) / 2 + ny * .06;
+            for (const P of j === nb - 1 ? [an, bn] : [an]) BL.push([P[0] + nx * .06, P[1] + ny * .06, p0, .09, .09, hi - p0 + (hi >= zt - .01 ? .12 : 0), ang]);
+            if (hi >= zt - .01) BL.push([cx, cy, zt - .02, bl2 + .02, .08, .12, ang]);
+            if (zb >= lo - .01 && zb < hi) { BL.push([cx, cy, zb - .1, bl2 + .02, .08, .14, ang]); BL.push([cx, cy, zb + TOPB / 2 - .04, bl2 + .02, .06, .08, ang]); }
+            else if (zb + TOPB / 2 >= lo && zb + TOPB / 2 < hi) BL.push([cx, cy, zb + TOPB / 2 - .04, bl2 + .02, .06, .08, ang]);
+          }
           // legs of the H-frames (outer + inner), headers and pinned X-braces every lift
           L2(pipe, a[0], a[1], lo, a[0], a[1], hi); L2(pipe, ai[0], ai[1], lo, ai[0], ai[1], hi);
           if (j === nb - 1) { L2(pipe, b[0], b[1], lo, b[0], b[1], hi); L2(pipe, bi[0], bi[1], lo, bi[0], bi[1], hi); }
@@ -430,6 +454,7 @@ function buildScaffold() {
   const lines = (pos, mat) => { if (!pos.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); scaf.add(new THREE.LineSegments(g, mat)); };
   const boxes = (B, mat) => { if (!B.length) return; const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0, .5); const im = new THREE.InstancedMesh(g, mat, B.length); const d = new THREE.Object3D(); B.forEach(([x, y, z, l, w, h, r], n) => { d.position.set(x, y, z); d.rotation.set(0, 0, r); d.scale.set(l, w, h); d.updateMatrix(); im.setMatrixAt(n, d.matrix); }); im.castShadow = true; scaf.add(im); };
   mesh(net, netMat, nuv, 2); lines(pipe, pipeMat); lines(brace, braceMat); lines(cab, cableMat); mesh(plank, plankMat);
+  mesh(tpan, topPanMat(), tuv, 2); boxes(BL, blueMat);
   boxes(RB, redMat); boxes(DK, deckMat); boxes(PL, plateMat); mesh(ban, bannerMat, buv, 1);
   addDecor(); buildSigns();
   netMat.opacity = S.netA;
