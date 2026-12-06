@@ -137,7 +137,7 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <div id="blocks">
     <label class="ck"><input type="checkbox" data-b="0" checked>Đợt 1: Tầng 2 → Tầng 9 (14 tầng giáo)</label>
     <label class="ck"><input type="checkbox" data-b="1" checked>Đợt 2: Tầng 9 → Tầng 18 (18 tầng giáo)</label>
-    <label class="ck"><input type="checkbox" data-b="2" checked>Đợt 3: Tầng 18 → Mái +95.15 (17–18 tầng giáo)</label>
+    <label class="ck"><input type="checkbox" data-b="2" checked>Đợt 3: Tầng 18 → sàn mái +88.15 + 2 tầm giáo (đỉnh +91.75)</label>
   </div>
   <div class="row"><label for="climbN">Số tầng giàn leo</label><output id="climbO">4 tầng</output></div>
   <input type="range" id="climbN" min="2" max="8" value="4">
@@ -234,7 +234,7 @@ const RANH = [[6.5,-60.5],[79,-59.5],[80,-59],[80,-57.5],[85.5,-57.5],[85.5,-59]
 const TUM = [];
 const TUM_BOT = 96.94, TUM_T = 0.22;
 const NAMES = i => i === 0 ? 'Hầm 2' : i === 1 ? 'Hầm 1' : i === 26 ? 'Tum' : i === 27 ? 'Mái' : 'Tầng ' + (i - 1);
-// theo mặt cắt bao che A-A tháp CC1 (Drawing2.dxf): chân đợt tại sàn T2 (+7.00), T9 (+32.15), T18 (+63.65); mặt trong sân đứng trên sàn mái khối đế T4 (+14.65); đỉnh lưới +95.15
+// theo mặt cắt bao che A-A tháp CC1 (Drawing2.dxf): chân đợt tại sàn T2 (+7.00), T9 (+32.15), T18 (+63.65); mặt trong sân đứng trên sàn mái khối đế T4 (+14.65); đỉnh lưới = sàn mái +88.15 + 2 tầm giáo 1.8 m = +91.75
 const BLOCKS = [[3, 9], [10, 18], [19, 26]];
 const ZONES = [
   { k: 'CC03', n: 'Tháp CC03 (Tây)', c: '#e8590c', lp: [14, -10] },
@@ -414,6 +414,8 @@ const SCAF_OUT = {"B0":[[[13.5,-56],[15.5,-56],[15.5,-55],[63.5,-55.5],[63.5,-38
 const scafLoops = i => i <= 4 ? SCAF_OUT.B0 : SCAF_OUT.T;
 const segDist = (x, y, L) => { let d = 1e9; for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); d = Math.min(d, Math.hypot(a[0] + t * ex - x, a[1] + t * ey - y)); } return d; };
 const GAP = 1.55, LEGIN = 0.30, BAY = 1.72, LIFT = 1.8;
+// đỉnh bao che: cao hơn sàn mái chính (sàn tum +88.15) đúng 2 tầm giáo H
+const SC_TOP = () => LV[26] + 2 * LIFT;
 // đầu bao che ở sàn đang thi công (theo ảnh hiện trường): tấm chắn kín màu trắng xám cao 2.6 m, khung cột + thanh ngang sơn xanh dương,
 // luôn nằm trên cùng của lưới và nâng theo mỗi lần nâng bao che
 const TOPB = 2.6, blueMat = new THREE.MeshLambertMaterial({ color: 0x1c5aa6 }); blueMat.userData.keep = true;
@@ -439,7 +441,7 @@ function buildScaffold() {
   };
   for (let i = 2; i <= 26; i++) {
     const loops = scafLoops(i);
-    const s0 = LV[i], s1 = i < 26 ? LV[i + 1] : LV[27] + 2.5;
+    const s0 = LV[i], s1 = i < 26 ? LV[i + 1] : SC_TOP();
     const inBlock = BLOCKS.some(([a, b], k) => S.blocks[k] && i >= a && i <= b);
     if (S.sc === 'block' && !inBlock) continue;
     for (const L of loops) {
@@ -451,7 +453,7 @@ function buildScaffold() {
         for (let j = 0; j < nb; j++) {
           const t0 = j / nb, t1 = (j + 1) / nb, a = lerp(p, q, t0), b = lerp(p, q, t1), ai = lerp(I[k], I[k2], t0), bi = lerp(I[k], I[k2], t1), an = lerp(N[k], N[k2], t0), bn = lerp(N[k], N[k2], t1);
           if (craneHole(a, b, ai, bi) || hoistHole(a, b)) continue;
-          const zk = zoneCore((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), zt = ztop(zk), z = ZS[zk];
+          const zk = zoneCore((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), zt = Math.min(ztop(zk), SC_TOP()), z = ZS[zk];
           let lo = s0, hi = Math.min(s1, zt);
           if (S.sc === 'climb') lo = Math.max(s0, LV[Math.max(2, z.P - S.climbN + 1)]);
           if (hi <= lo + .05) continue;
@@ -582,7 +584,7 @@ function hoist(p) {
   // mép lưới bao che bị mở: cột sọc đỏ trắng
   if (S.sc !== 'off') {
     const F3 = nearestFace(p.x, p.y, OUT[6] || OUT[5] || []);
-    if (F3 && F3.d > GAP) { const y = -(F3.d - GAP - .2), z0 = LV[3], z1 = Math.min(top - 4, ztop(zk)); if (z1 > z0) for (const sx of [-1, 1]) box(.16, .16, z1 - z0, sx * (VT_HALF + .1), y, (z0 + z1) / 2, stripeMat()); }
+    if (F3 && F3.d > GAP) { const y = -(F3.d - GAP - .2), z0 = LV[3], z1 = Math.min(top - 4, ztop(zk), SC_TOP()); if (z1 > z0) for (const sx of [-1, 1]) box(.16, .16, z1 - z0, sx * (VT_HALF + .1), y, (z0 + z1) / 2, stripeMat()); }
   }
   return g;
 }
@@ -1028,7 +1030,7 @@ function faceEdges(LS, pref = []) {
 const LOGO_PREF = [{ zone: 'CC02' }, {}, { dot: .95 }, {}];
 function addDecor() {
   for (const { len, nx, ny, mx, my } of faceEdges(SCAF_OUT.T, LOGO_PREF)) {
-    const zk = zoneCore(mx, my), z = ZS[zk], top = Math.min(ztop(zk), LV[26] + 1.5);
+    const zk = zoneCore(mx, my), z = ZS[zk], top = Math.min(ztop(zk), SC_TOP());
     if (z.P >= 6 && scafAt(Math.min(z.P, 26))) { const w = Math.min(16, len * .85), h = w * 440 / 512; facePanel(scaf, logoMat(), mx, my, top - .4 - h / 2, nx, ny, w, h); }
   }
 }
