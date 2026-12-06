@@ -155,12 +155,11 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <div class="row"><label for="step">Bước phối cẩu</label><output id="stepO">1/24</output></div>
   <input type="range" id="step" min="1" max="24" value="1">
   <p class="mut" id="stepD"></p>
-  <div class="act"><button id="stepP">Áp tiến độ theo bước này</button></div>
+  <p class="mut">Đổi bước phối cẩu thì tiến độ cả công trình tự đổi theo bước đó. Muốn quay lại hiện trạng thì bấm "Về hiện trạng theo ảnh" ở mục Tiến độ từng khu.</p>
 
   <h2>Kiểm tra bước phối cẩu</h2>
   <p class="mut">Soát từng bước theo số liệu đang nạp từ bản vẽ gông cẩu: số đốt, cao độ đỉnh thân, gông, chênh cao giữa các cẩu có vùng hoạt động chồng nhau, khoảng cách đầu cần tới thân cẩu khác, khoảng hở với sàn đang thi công. Đối chiếu với các tờ "MẶT CẮT THI CÔNG BƯỚC n".</p>
   <div class="act"><button id="ckPrev" aria-label="Bước trước">◀</button><output id="ckO" style="font-weight:600;min-width:64px;text-align:center">Bước 1</output><button id="ckNext" aria-label="Bước sau">▶</button><button id="ckPlay">Chạy lần lượt</button></div>
-  <label class="ck"><input type="checkbox" id="ckSync">Tiến độ công trình đi theo bước đang xem</label>
   <label class="ck"><input type="checkbox" id="ckMark" checked>Đánh dấu cặp cẩu vi phạm trên mô hình</label>
   <div id="ckSv" style="margin-top:8px"></div>
   <div id="ckNow" class="ckb" aria-live="polite"></div>
@@ -904,8 +903,7 @@ function ckMarks(r) {
 let ckTimer = null;
 function goStep(s) {
   CS = Math.max(1, Math.min(24, s)); $('step').value = CS;
-  if ($('ckSync').checked) { for (const z of ZONES) ZS[z.k] = { P: STEP_P[CS - 1], st: 4 }; $('allO').textContent = '—'; zoneUI(); refreshAll(); }
-  else { buildCranes(); redraw(); }
+  for (const z of ZONES) ZS[z.k] = { P: STEP_P[CS - 1], st: 4 }; $('allO').textContent = '—'; zoneUI(); refreshAll();
 }
 function ckStop() { clearInterval(ckTimer); ckTimer = null; $('ckPlay').textContent = 'Chạy lần lượt'; $('ckPlay').classList.remove('on'); }
 function buildCranes() {
@@ -1297,11 +1295,11 @@ $('netA').addEventListener('input', () => { S.netA = $('netA').value / 100; $('n
 $('shore').addEventListener('change', () => { S.shore = $('shore').checked; buildShoring(); redraw(); });
 ['sVT', 'sLbl'].forEach(id => $(id).addEventListener('change', () => { buildEquip(); buildCranes(); if (id === 'sVT') buildScaffold(); applyEnv(); }));
 $('step').value = CS;
-$('step').addEventListener('input', () => { CS = +$('step').value; buildCranes(); redraw(); });
+// kéo thanh bước phối cẩu: tiến độ công trình tự áp theo bước (chờ ngắn khi đang kéo cho mượt)
+let stepT = 0; $('step').addEventListener('input', () => { const v = +$('step').value; $('stepO').textContent = v + '/24'; clearTimeout(stepT); stepT = setTimeout(() => { ckStop(); goStep(v); }, 80); });
 $('sCT').addEventListener('change', () => { buildCranes(); buildScaffold(); redraw(); });
 $('sR').addEventListener('change', () => { buildCranes(); redraw(); });
 $('sCPB').addEventListener('change', () => { buildCranes(); redraw(); });
-$('stepP').addEventListener('click', () => { for (const z of ZONES) ZS[z.k] = { P: STEP_P[CS - 1], st: 4 }; $('allO').textContent = '—'; save(); zoneUI(); refreshAll(); });
 $('ranh').addEventListener('change', applyRanh);
 $('ckPrev').addEventListener('click', () => { ckStop(); goStep(CS - 1); });
 $('ckNext').addEventListener('click', () => { ckStop(); goStep(CS + 1); });
@@ -1311,7 +1309,6 @@ $('ckPlay').addEventListener('click', () => {
   $('ckPlay').textContent = 'Dừng'; $('ckPlay').classList.add('on');
   ckTimer = setInterval(() => { if (CS >= 24) return ckStop(); goStep(CS + 1); }, 1600);
 });
-$('ckSync').addEventListener('change', () => { if ($('ckSync').checked) goStep(CS); });
 $('ckMark').addEventListener('change', () => { buildCranes(); redraw(); });
 ['ckV', 'ckH', 'ckS', 'ckI', 'ckF', 'ckLo', 'ckHi'].forEach(id => $(id).addEventListener('input', () => { buildCranes(); redraw(); }));
 $('ckOpen').addEventListener('click', () => { $('ckDlg').showModal(); ckTable(); });
