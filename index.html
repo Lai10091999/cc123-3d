@@ -257,7 +257,7 @@ function sprite(text, bg = '#e8590c', fg = '#fff', h = 2.6) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(h * w / 68, h, 1); s.renderOrder = 5; return s;
 }
-const disposeTree = o => o.traverse(x => { x.geometry?.dispose(); const m = x.material; if (m && !m.userData.keep) { m.map && m.map !== LAT && m.map.dispose(); m.dispose?.(); } });
+const disposeTree = o => o.traverse(x => { x.geometry?.dispose(); for (const m of [].concat(x.material || [])) if (!m.userData.keep) { m.map && m.map !== LAT && m.map.dispose(); m.dispose?.(); } });
 const rad = d => d * Math.PI / 180;
 
 // ---------- building
@@ -393,7 +393,7 @@ function buildScaffold() {
         const lerp = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
         for (let j = 0; j < nb; j++) {
           const t0 = j / nb, t1 = (j + 1) / nb, a = lerp(p, q, t0), b = lerp(p, q, t1), ai = lerp(I[k], I[k2], t0), bi = lerp(I[k], I[k2], t1), an = lerp(N[k], N[k2], t0), bn = lerp(N[k], N[k2], t1);
-          if (craneHole(a, b, ai, bi)) continue;
+          if (craneHole(a, b, ai, bi) || hoistHole(a, b)) continue;
           const zk = zoneCore((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), zt = ztop(zk), z = ZS[zk];
           let lo = s0, hi = Math.min(s1, zt);
           if (S.sc === 'climb') lo = Math.max(s0, LV[Math.max(2, z.P - S.climbN + 1)]);
@@ -453,18 +453,73 @@ function buildShoring() {
 // ---------- hoists, labels, signs
 const equip = new THREE.Group(), labels = new THREE.Group(), signs = new THREE.Group(); scene.add(equip, labels, signs);
 const conc = solid(0x9b978f);
-function hoist(p, top) {
+// vận thăng lồng đôi theo ảnh hiện trường: thân giữa, 2 lồng khung vàng lưới trắng sàn cam hai bên, cửa lồng quay vào công trình;
+// mỗi sàn đã đổ có sàn chờ + cửa tầng khung cam lưới; chân có hàng rào lưới, 2 cổng trước 2 lồng và tủ điện ở giữa; gông thân vào sàn cách 2 tầng.
+// Lưới bao che được mở (rẽ) đúng bề rộng vận thăng, hai mép có cột sơn sọc đỏ trắng.
+const VT_CW = 1.5, VT_CD = 3.2, VT_CH = 2.5, VT_CX = 1.2, VT_HALF = 2.45;
+const vtAxis = v => { const r = rad(v.dir - 90); return [Math.cos(r), Math.sin(r)]; };
+const hoistHole = (a, b) => $('sVT').checked && VTS.some(([k]) => {
+  const v = V[k], [ux, uy] = vtAxis(v), mx = (a[0] + b[0]) / 2 - v.x, my = (a[1] + b[1]) / 2 - v.y;
+  return Math.abs(mx * ux + my * uy) < VT_HALF + .2 && Math.abs(-mx * uy + my * ux) < 7;
+});
+const meshTex = (key, frame, bg, wire) => decoMat(key, 256, 400, (g, w, h) => {
+  g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = wire; g.lineWidth = 2;
+  for (let x = 6; x < w; x += 11) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 6; y < h; y += 11) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.fillStyle = frame; g.fillRect(0, 0, w, 20); g.fillRect(0, h - 20, w, 20); g.fillRect(0, 0, 20, h); g.fillRect(w - 20, 0, 20, h); g.fillRect(0, h * .45, w, 14);
+});
+const vtPanel = () => meshTex('vtp', '#f2b705', '#eef0f2', 'rgba(120,126,132,.6)');
+const vtGate = () => meshTex('vtg', '#e8590c', 'rgba(250,236,220,1)', 'rgba(160,80,30,.55)');
+const stripeMat = () => decoMat('rw', 16, 1024, (g, w, h) => { for (let k = 0; k < 64; k++) { g.fillStyle = k % 2 ? '#fff' : '#d0262d'; g.fillRect(0, k * h / 64, w, h / 64); } });
+function hoist(p) {
   const g = new THREE.Group(); g.position.set(p.x, p.y, 0); g.rotation.z = rad(p.dir - 90);
-  const mast = new THREE.Mesh(latBox(1.2, 1.2, top, 1.5), latMat(0x6c737b)); mast.position.z = top / 2;
-  const cz = 1.4 + S.cage * (top - 5);
-  for (const sx of [-1, 1]) { const cage = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, 2.6), solid(0x2f6fb0)); cage.position.set(sx * 2.5, .2, cz); cage.castShadow = true; g.add(cage); }
-  for (let i = 3; i < LV.length && LV[i] < top - 2; i += 2) { const t = new THREE.Mesh(new THREE.BoxGeometry(.2, 2.4, .2), solid(0x6c737b)); t.position.set(0, -1.6, LV[i] + .4); g.add(t); }
-  const base = new THREE.Mesh(new THREE.BoxGeometry(8, 4, .5), conc); base.position.z = -.2; g.add(mast, base); return g;
+  const zk = zoneCore(p.x, p.y), P = ZS[zk].P, top = Math.max(12, ztop(zk)) + 4.5;
+  const pan = vtPanel(), gate = vtGate(), yel = solid(0xf2b705), ora = solid(0xd9480f), dark = solid(0x3d4247), grey = solid(0x8a9096), plank = solid(0x9c7a4b);
+  const box = (w, d, hh, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, d, hh), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  // thân (650x650) + thanh răng
+  const mast = new THREE.Mesh(latBox(.75, .75, top, 1.5), latMat(0x56606b)); mast.position.z = top / 2; mast.castShadow = true; g.add(mast);
+  // 2 lồng
+  const cz = 1.2 + S.cage * Math.max(0, top - 6), cageM = [pan, pan, pan, pan, yel, ora];
+  for (const sx of [-1, 1]) {
+    const x = sx * VT_CX;
+    const c = new THREE.Mesh(new THREE.BoxGeometry(VT_CW, VT_CD, VT_CH), cageM); c.position.set(x, 0, cz); c.castShadow = true; g.add(c);
+    box(VT_CW + .06, .08, VT_CH + .06, x, -VT_CD / 2 - .02, cz, yel).material = gate; // cửa lồng phía công trình
+    box(VT_CW + .1, VT_CD + .1, .12, x, 0, cz + VT_CH / 2 + .06, yel); // mái lồng
+    for (const [px, py] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(.05, .05, 1, x + px * (VT_CW / 2), py * (VT_CD / 2), cz + VT_CH / 2 + .6, yel);
+    for (const yy of [-VT_CD / 2, VT_CD / 2]) box(VT_CW, .05, .05, x, yy, cz + VT_CH / 2 + 1.1, yel);
+    for (const xx of [-VT_CW / 2, VT_CW / 2]) box(.05, VT_CD, .05, x + xx, 0, cz + VT_CH / 2 + 1.1, yel);
+    box(.5, .6, .4, x - sx * .45, .9, cz + VT_CH / 2 + .32, dark); // bộ truyền động trên nóc
+  }
+  // chân: bệ, hàng rào lưới, 2 cổng + tủ điện
+  box(VT_CX * 2 + VT_CW + 1.4, VT_CD + 2.2, .3, 0, .4, -.1, conc);
+  const yf = VT_CD / 2 + .5, xs = VT_CX + VT_CW / 2 + .35;
+  for (const sx of [-1, 1]) { box(VT_CW + .1, .08, 2.2, sx * VT_CX, yf, 1.15, yel).material = pan; box(.08, VT_CD + 1, 2.0, sx * xs, (yf - VT_CD / 2) / 2, 1.05, yel).material = pan; }
+  box(.85, .45, 1.6, 0, yf - .1, .85, grey); box(.6, .02, .7, 0, yf + .13, 1.1, solid(0xc9a227));
+  // sàn chờ + cửa tầng + gông thân ở từng sàn đã đổ
+  for (let i = 3; i <= Math.min(P, 26) && LV[i] < top - 3; i++) {
+    const Fc = nearestFace(p.x, p.y, OUT[i] || []); if (!Fc || (OUT[i] || []).some(Lp => inPoly(p.x, p.y, Lp))) continue;
+    const L = Fc.d - VT_CD / 2, z = LV[i]; if (L < .2 || L > 9) continue;
+    const yc = -(VT_CD / 2 + L / 2), wd = VT_CX * 2 + VT_CW + .2;
+    box(wd, L, .1, 0, yc, z + .05, plank);
+    for (const sx of [-1, 1]) {
+      box(VT_CW, .06, 1.9, sx * VT_CX, -VT_CD / 2 - .12, z + 1.05, ora).material = gate;
+      for (const hz of [.55, 1.1]) box(.05, L, .05, sx * wd / 2, yc, z + hz, ora);
+      box(.06, .06, 1.15, sx * wd / 2, -VT_CD / 2 - .1, z + .6, ora);
+    }
+    box(.1, .1, 1.2, 0, -VT_CD / 2 - .15, z + .65, ora); // cột giữa hai cửa
+    if (i % 2 === 1) for (const sx of [-.3, .3]) box(.1, Fc.d - .4, .1, sx, -Fc.d / 2, z + .55, dark); // gông thân
+  }
+  // mép lưới bao che bị mở: cột sọc đỏ trắng
+  if (S.sc !== 'off') {
+    const F3 = nearestFace(p.x, p.y, OUT[6] || OUT[5] || []);
+    if (F3 && F3.d > GAP) { const y = -(F3.d - GAP - .2), z0 = LV[3], z1 = Math.min(top - 4, ztop(zk)); if (z1 > z0) for (const sx of [-1, 1]) box(.16, .16, z1 - z0, sx * (VT_HALF + .1), y, (z0 + z1) / 2, stripeMat()); }
+  }
+  return g;
 }
 function buildEquip() {
   for (const g of [equip, labels]) { disposeTree(g); g.clear(); }
   const top = Math.max(12, ...ZONES.map(z => ztop(z.k))) + 3;
-  if ($('sVT').checked) for (const [k, n] of VTS) { equip.add(hoist(V[k], top)); if ($('sLbl').checked) { const s = sprite(n, '#2f6fb0'); s.position.set(V[k].x, V[k].y, top + 4); labels.add(s); } }
+  if ($('sVT').checked) for (const [k, n] of VTS) { equip.add(hoist(V[k])); if ($('sLbl').checked) { const s = sprite(n, '#2f6fb0'); s.position.set(V[k].x, V[k].y, Math.max(12, ztop(zoneCore(V[k].x, V[k].y))) + 8); labels.add(s); } }
   if ($('sLbl').checked) for (const z of ZONES) {
     const s = ZS[z.k], tx = `${SHORT[s.st]} ${fz(LV[s.st >= 2 && s.P < 27 ? s.P + 1 : s.P])}`;
     const sp = sprite(`${z.n} · ${tx.trim()}`, z.c, '#fff', 2.2); sp.position.set(z.lp[0], z.lp[1], ztop(z.k) + 5); labels.add(sp);
@@ -869,8 +924,8 @@ $('zones').addEventListener('change', e => { const t = e.target; if (!t.dataset.
 $('zreset').addEventListener('click', () => { ZS = structuredClone(DEFZ); $('allO').textContent = '—'; save(); zoneUI(); syncStep(); refreshAll(); });
 $('all').addEventListener('input', () => { const v = +$('all').value; for (const z of ZONES) ZS[z.k] = { P: v, st: 0 }; $('allO').textContent = NAMES(v); save(); zoneUI(); syncStep(); refreshAll(); });
 function eqUI() { $('eq').innerHTML = VTS.map(([k, n]) => `<tr><td>${n}</td>${['x', 'y', 'dir'].map(f => `<td><input type="number" step="0.5" data-k="${k}" data-f="${f}" value="${V[k][f]}" aria-label="${n} ${f}"></td>`).join('')}</tr>`).join(''); }
-$('eq').addEventListener('change', e => { const i = e.target; if (!i.dataset.k) return; const v = parseFloat(i.value); if (!isFinite(v)) return; V[i.dataset.k][i.dataset.f] = v; save(); buildEquip(); redraw(); });
-$('rst').addEventListener('click', () => { V = structuredClone(DEFV); save(); eqUI(); buildEquip(); redraw(); });
+$('eq').addEventListener('change', e => { const i = e.target; if (!i.dataset.k) return; const v = parseFloat(i.value); if (!isFinite(v)) return; V[i.dataset.k][i.dataset.f] = v; save(); buildEquip(); buildScaffold(); redraw(); });
+$('rst').addEventListener('click', () => { V = structuredClone(DEFV); save(); eqUI(); buildEquip(); buildScaffold(); redraw(); });
 $('lag').addEventListener('input', () => { S.lag = +$('lag').value; $('lagO').textContent = S.lag + ' tầng'; applyProgress(); redraw(); });
 [['ghost', 'ghost'], ['fresh', 'fresh'], ['cut', 'cut'], ['site', 'site']].forEach(([id, k]) => $(id).addEventListener('change', () => { S[k] = $(id).checked; applyProgress(); redraw(); }));
 document.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { S.sc = b.dataset.sc; document.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); buildScaffold(); redraw(); }));
@@ -879,7 +934,7 @@ $('climbN').addEventListener('input', () => { S.climbN = +$('climbN').value; $('
 $('net').addEventListener('change', () => { S.net = $('net').checked; buildScaffold(); redraw(); });
 $('netA').addEventListener('input', () => { S.netA = $('netA').value / 100; $('netAO').textContent = $('netA').value + '%'; netMat.opacity = S.netA; redraw(false); });
 $('shore').addEventListener('change', () => { S.shore = $('shore').checked; buildShoring(); redraw(); });
-['sVT', 'sLbl'].forEach(id => $(id).addEventListener('change', () => { buildEquip(); buildCranes(); applyEnv(); }));
+['sVT', 'sLbl'].forEach(id => $(id).addEventListener('change', () => { buildEquip(); buildCranes(); if (id === 'sVT') buildScaffold(); applyEnv(); }));
 $('step').value = CS;
 $('step').addEventListener('input', () => { CS = +$('step').value; buildCranes(); redraw(); });
 $('sCT').addEventListener('change', () => { buildCranes(); buildScaffold(); redraw(); });
