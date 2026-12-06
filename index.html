@@ -576,9 +576,17 @@ function nearestFace(x, y, loops) {
   }
   return best;
 }
-const craneSignMat = k => decoMat('ct' + k, 300, 200, (g, w, h) => {
-  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c92a2a'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
-  g.fillStyle = '#c92a2a'; g.font = '900 118px "Be Vietnam Pro", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, w / 2, h / 2 + 6);
+// bảng tên cẩu tháp như ảnh hiện trường: nền trắng, viền đỏ, tên cẩu chữ đỏ lớn, dưới là thông số và lời cảnh báo
+const craneSignMat = c => decoMat('ctb' + c.k, 300, 360, (g, w, h) => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c92a2a'; g.lineWidth = 9; g.strokeRect(5, 5, w - 10, h - 10);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#c92a2a'; g.font = '900 104px "Be Vietnam Pro", Arial, sans-serif'; g.fillText(c.k, w / 2, 70);
+  g.fillRect(24, 128, w - 48, 4);
+  g.fillStyle = '#1e293b'; g.font = '700 25px "Be Vietnam Pro", Arial, sans-serif';
+  [c.m, `Tầm với R${c.R} m`, `Đốt thân ${c.sl} m`].forEach((t, i) => g.fillText(t, w / 2, 160 + i * 34));
+  g.fillStyle = '#c92a2a'; g.font = '800 21px "Be Vietnam Pro", Arial, sans-serif';
+  g.fillText('CẤM ĐỨNG DƯỚI', w / 2, 278); g.fillText('VÙNG HOẠT ĐỘNG', w / 2, 304);
+  g.fillStyle = '#1d4f9e'; g.font = '700 17px "Be Vietnam Pro", Arial, sans-serif'; g.fillText('TÂN MINH NHÂN', w / 2, 334);
 });
 // thanh giàn thép bằng InstancedMesh: list [ax, ay, az, bx, by, bz, cạnh tiết diện, màu]
 function members(list) {
@@ -629,8 +637,9 @@ function crane(c, s) {
   const tt = new THREE.Mesh(new THREE.BoxGeometry(w + .6, w + .6, .55), solid(0xd99a00)); tt.position.z = top - .3; tt.castShadow = true; g.add(tt);
   const im = members(M); g.add(im);
   // biển ký hiệu cẩu treo 4 mặt thân: ở chân và ngay dưới khung leo
-  const sign = craneSignMat(c.k), sz = Math.max(c.z0 + 2, 1.8);
-  for (const z of [sz, top - 10]) for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) facePanel(g, sign, nx * (hw + .12), ny * (hw + .12), z, nx, ny, 1.5, 1.0);
+  // bảng tên ở chân thân (4 mặt, cao ~2.5 m trên mặt đất) và ngay dưới khung leo để nhìn thấy từ xa
+  const sign = craneSignMat(c), sz = Math.max(c.z0 + 2.4, 2.4), bw = w * .85, bh = bw * 1.2;
+  for (const z of [sz, top - 10]) for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) facePanel(g, sign, nx * (hw + .12), ny * (hw + .12), z, nx, ny, bw, bh);
   // ---- phần quay: vành quay, sàn có lan can, cabin, cần tam giác, cần đối trọng phẳng, khối đối trọng, tời
   const hd = new THREE.Group(); hd.position.z = top; hd.rotation.z = rad(c.dir); g.add(hd);
   const H2 = []; const hb = (ax, ay, az, bx, by, bz, t, col = YEL) => H2.push([ax, ay, az, bx, by, bz, t, col]);
@@ -804,28 +813,30 @@ function facePanel(grp, mat, x, y, zc, nx, ny, w, h) {
 }
 const scafAt = i => S.sc === 'full' || S.sc === 'climb' || (S.sc === 'block' && BLOCKS.some(([a, b], k) => S.blocks[k] && i >= a && i <= b));
 // the face that reads as "the" facade from each viewing direction (S, N, E, W): longest outer edge (on the convex hull, not a courtyard) facing that way
-function faceEdges(LS) {
+function faceEdges(LS, pref = []) {
   const OS = LS.map(L => offsetLoop(L, GAP + .3));
   const P = OS.flat().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lo = [], up = []; for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (const p of [...P].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   const H = lo.slice(0, -1).concat(up.slice(0, -1)), res = [];
-  for (const [ux, uy] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) {
-    let best = null, bs = 0;
+  [[0, -1], [0, 1], [1, 0], [-1, 0]].forEach(([ux, uy], di) => {
+    let best = null, bs = 0; const pr = pref[di] || {};
     for (const O of OS) for (let k = 0, n = O.length; k < n; k++) {
       const p = O[k], q = O[(k + 1) % n], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len < 12) continue;
       const nx = dy / len, ny = -dx / len, dot = nx * ux + ny * uy, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-      if (dot < .6 || segDist(mx, my, H) > 1.5) continue;
+      if (dot < (pr.dot || .6) || segDist(mx, my, H) > 1.5 || (pr.zone && zoneCore(mx, my) !== pr.zone)) continue;
       if (len * dot > bs) { bs = len * dot; best = { p, q, dx, dy, len, nx, ny, mx, my }; }
     }
     if (best) res.push(best);
-  }
+  });
   return res;
 }
 // one company identity panel per viewing direction, at the top of the screen
+// theo góp ý: mặt Nam đặt trên tháp giữa CC02, mặt Đông đặt trên mặt Đông thẳng của CC01 (không đặt ở mặt vát có vận thăng VT2)
+const LOGO_PREF = [{ zone: 'CC02' }, {}, { dot: .95 }, {}];
 function addDecor() {
-  for (const { len, nx, ny, mx, my } of faceEdges(SCAF_OUT.T)) {
+  for (const { len, nx, ny, mx, my } of faceEdges(SCAF_OUT.T, LOGO_PREF)) {
     const zk = zoneCore(mx, my), z = ZS[zk], top = Math.min(ztop(zk), LV[26] + 1.5);
-    if (z.P >= 6 && scafAt(Math.min(z.P, 26))) { const w = Math.min(16, len * .7), h = w * 440 / 512; facePanel(scaf, logoMat(), mx, my, top - .4 - h / 2, nx, ny, w, h); }
+    if (z.P >= 6 && scafAt(Math.min(z.P, 26))) { const w = Math.min(16, len * .85), h = w * 440 / 512; facePanel(scaf, logoMat(), mx, my, top - .4 - h / 2, nx, ny, w, h); }
   }
 }
 // floor number plates: one vertical line per facade (near the left corner of the face seen from outside), even floors T4..T24, only where the screen is up
