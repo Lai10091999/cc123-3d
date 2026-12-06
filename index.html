@@ -67,6 +67,21 @@ td input{width:66px;font:14px "Be Vietnam Pro",system-ui,sans-serif;padding:4px;
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(92vw,1100px);padding:14px}
 dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
 .act{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.row input[type=number]{width:62px;font:14px "Be Vietnam Pro",system-ui,sans-serif;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);text-align:right}
+.ckb{font-size:13px;margin-top:6px}
+.ckb p{margin:3px 0;padding-left:20px;text-indent:-20px}
+.ckb .ok::before,.ckb .bad::before,.ckb .wr::before{display:inline-block;width:20px;text-indent:0;font-weight:700}
+.ckb .ok::before{content:"✓";color:#2b8a3e}.ckb .bad::before{content:"✗";color:#e03131}.ckb .wr::before{content:"!";color:#e8590c}
+.ckb .bad{color:light-dark(#b42318,#ff8787)}
+#ckDlg{width:min(92vw,1100px)}
+#ckDlg .tw{max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#ckT{font-size:13px;font-variant-numeric:tabular-nums}
+#ckT th{position:sticky;top:0;background:var(--soft);text-align:center;padding:6px 4px}
+#ckT td{text-align:center;border-top:1px solid var(--line);padding:4px 5px;white-space:nowrap}
+#ckT tbody tr{cursor:pointer}#ckT tbody tr:hover{background:var(--soft)}
+#ckT tr.cur{outline:2px solid var(--acc);outline-offset:-2px}
+#ckT td.w{background:light-dark(#fff4e0,#3a2e14)}#ckT td.up{background:light-dark(#fff1e6,#3a2414)}#ckT td.e{background:light-dark(#ffe3e3,#4a1c1c);color:light-dark(#b42318,#ffb3b3);font-weight:600}
+#ckT sup{color:#e03131;font-weight:700;margin-left:2px}
 @media(max-width:720px){
  #bar{right:10px}
  .ttl b{font-size:17px}.ttl span{display:none}
@@ -142,6 +157,25 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <p class="mut" id="stepD"></p>
   <div class="act"><button id="stepP">Áp tiến độ theo bước này</button></div>
 
+  <h2>Kiểm tra bước phối cẩu</h2>
+  <p class="mut">Soát từng bước theo số liệu đang nạp từ bản vẽ gông cẩu: số đốt, cao độ đỉnh thân, gông, chênh cao giữa các cẩu có vùng hoạt động chồng nhau, khoảng cách đầu cần tới thân cẩu khác, khoảng hở với sàn đang thi công. Đối chiếu với các tờ "MẶT CẮT THI CÔNG BƯỚC n".</p>
+  <div class="act"><button id="ckPrev" aria-label="Bước trước">◀</button><output id="ckO" style="font-weight:600;min-width:64px;text-align:center">Bước 1</output><button id="ckNext" aria-label="Bước sau">▶</button><button id="ckPlay">Chạy lần lượt</button></div>
+  <label class="ck"><input type="checkbox" id="ckSync">Tiến độ công trình đi theo bước đang xem</label>
+  <label class="ck"><input type="checkbox" id="ckMark" checked>Đánh dấu cặp cẩu vi phạm trên mô hình</label>
+  <div id="ckNow" class="ckb" aria-live="polite"></div>
+  <div class="act"><button id="ckOpen">Bảng kiểm tra 24 bước</button></div>
+  <details>
+    <summary>Ngưỡng kiểm tra</summary>
+    <div class="row"><label for="ckV">Chênh cao tối thiểu giữa 2 cẩu chồng vùng (m)</label><input type="number" id="ckV" value="2" min="0" step="0.5"></div>
+    <div class="row"><label for="ckH">Đầu cần cẩu thấp cách thân cẩu cao tối thiểu (m)</label><input type="number" id="ckH" value="2" min="0" step="0.5"></div>
+    <div class="row"><label for="ckS">Cần cao hơn sàn đang thi công tối thiểu (m)</label><input type="number" id="ckS" value="6" min="0" step="0.5"></div>
+    <div class="row"><label for="ckI">Chiều cao tự đứng tối đa khi chưa gông (m)</label><input type="number" id="ckI" value="0" min="0" step="1"></div>
+    <div class="row"><label for="ckF">Chiều cao tự do trên gông cao nhất tối đa (m)</label><input type="number" id="ckF" value="0" min="0" step="1"></div>
+    <div class="row"><label for="ckLo">Điểm thấp nhất của cẩu cao: dưới đỉnh thân (m)</label><input type="number" id="ckLo" value="1.5" min="-5" step="0.1"></div>
+    <div class="row"><label for="ckHi">Điểm cao nhất của cẩu thấp: trên đỉnh thân (m)</label><input type="number" id="ckHi" value="2.5" min="0" step="0.1"></div>
+    <p class="mut">Chênh cao = (đỉnh thân cẩu cao − điểm thấp nhất: đáy khối đối trọng, móc ở vị trí cao nhất) − (đỉnh thân cẩu thấp + điểm cao nhất: đỉnh cần, cabin). CT7 có đỉnh tháp cao ~11 m: chỉ tính đỉnh tháp và cáp giằng khi cần cẩu cao quét qua phần đó. Hai ngưỡng 2 m theo quy định chung khi lắp nhiều cẩu tháp. Chiều cao tự do để 0 là bỏ qua: nhập theo catalogue từng cẩu để kiểm tra.</p>
+  </details>
+
   <h2>Thiết bị và biển báo</h2>
   <label class="ck"><input type="checkbox" id="sVT" checked>Vận thăng đôi VT1–VT4 (SC200/200G)</label>
   <div class="row"><label for="cage">Cao độ lồng vận thăng</label><output id="cageO">60%</output></div>
@@ -175,6 +209,14 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   </div>
 </section>
 
+<dialog id="ckDlg" aria-labelledby="ckDlgT">
+  <div class="act" style="margin:0 0 10px"><b id="ckDlgT" style="font-size:16px;flex:1">Bảng kiểm tra bước phối cẩu</b>
+    <select id="ckShow" style="width:auto" aria-label="Giá trị hiện trong ô"><option value="n">Số đốt thân</option><option value="top">Cao độ đỉnh thân</option><option value="clr">Cần cao hơn sàn đang thi công</option><option value="free">Chiều cao tự do trên gông</option></select>
+    <button id="ckClose">Đóng</button></div>
+  <p class="mut" style="margin:0 0 8px">Ô cam: bước có nâng đốt. Số đỏ nhỏ: tầng gông lắp ở bước đó. Ô đỏ: vi phạm. Ô vàng: lưu ý ở cẩu giả định. Nhấn một hàng để xem bước đó trên mô hình.</p>
+  <div class="tw"><table id="ckT"></table></div>
+  <div id="ckAll" class="ckb"></div>
+</dialog>
 <dialog id="shot"><img id="shotImg" alt="Ảnh chụp mô hình"><div class="act"><button id="copyImg">Sao chép ảnh</button><span class="mut" id="copyMsg">Hoặc nhấn chuột phải vào ảnh → Lưu ảnh.</span><button id="closeShot" style="margin-left:auto">Đóng</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
@@ -739,9 +781,94 @@ function crane(c, s) {
   if ($('sLbl').checked) { const sp = sprite(`${c.k} · ${c.m} · R${c.R} · đỉnh ${fz(top)}`, c.c, '#fff', 2.4); sp.position.set(0, 0, top + 6); g.add(sp); }
   return g;
 }
+// ---------- kiểm tra bước phối cẩu
+const ckNum = id => Math.max(0, +$(id).value || 0), ckRaw = id => +$(id).value || 0;
+// điểm cao nhất của cẩu c tại khoảng cách x tính từ tâm thân (CT7: đỉnh tháp 11 m + cáp giằng tới 0.78R)
+const ckHiAt = (c, x) => ckRaw('ckHi') + (c.cap ? Math.max(0, 11.4 * (1 - x / (.78 * c.R))) : 0);
+function craneState(c, s) {
+  const a = cr(c, s), P = STEP_P[s - 1], work = LV[Math.min(P + 1, 27)];
+  const ties = c.ties.filter(([t, f]) => s >= f && tieZ(t) <= a.top - 2), zt = ties.length ? Math.max(...ties.map(([t]) => tieZ(t))) : null;
+  return { ...a, P, work, ties, newTies: c.ties.filter(([, f]) => f === s).map(([t]) => t), free: a.top - (zt ?? c.z0), tied: zt !== null,
+    clr: a.top + .85 - work, lo: a.top - ckRaw('ckLo') };
+}
+function checkStep(s) {
+  const V0 = ckNum('ckV'), H0 = ckNum('ckH'), S0 = ckNum('ckS'), I0 = ckNum('ckI'), F0 = ckNum('ckF');
+  const st = CRANES.map(c => craneState(c, s)), iss = [], pairs = [], bad = new Set(), warn = new Set();
+  const add = (k, m, lv = 'bad') => { const c = CRANES.find(q => q.k === k); if (c && c.auto) lv = 'wr'; iss.push({ k, m, lv }); if (lv === 'bad') bad.add(k); else warn.add(k); };
+  CRANES.forEach((c, i) => {
+    const a = st[i], p = s > 1 ? cr(c, s - 1) : null, nm = c.k + (c.auto ? ' (giả định)' : '');
+    if (p && a.n < p.n) add(c.k, `${nm}: số đốt giảm từ ${p.n} xuống ${a.n}`);
+    for (const t of a.newTies) {
+      if (tieZ(t) > a.top - 2) add(c.k, `${nm}: gông tầng ${t} (${fz(tieZ(t))}) cao hơn đỉnh thân ${fz(a.top)}`);
+      if (a.P < t + 1) add(c.k, `${nm}: lắp gông tầng ${t} khi sàn tầng ${t} chưa đổ (đang thi công sàn tầng ${a.P})`);
+    }
+    if (a.clr < S0) add(c.k, `${nm}: cần chỉ cao hơn sàn đang thi công (${NAMES(Math.min(a.P + 1, 27))} ${fz(a.work)}) ${a.clr.toFixed(1)} m, cần ≥ ${S0} m`);
+    if (I0 && !a.tied && a.free > I0) add(c.k, `${nm}: tự đứng ${a.free.toFixed(1)} m khi chưa gông, vượt ${I0} m`);
+    if (F0 && a.tied && a.free > F0) add(c.k, `${nm}: cao ${a.free.toFixed(1)} m trên gông cao nhất, vượt ${F0} m`);
+  });
+  for (let i = 0; i < CRANES.length; i++) for (let j = i + 1; j < CRANES.length; j++) {
+    const A = CRANES[i], B = CRANES[j], d = Math.hypot(A.x - B.x, A.y - B.y); if (d >= A.R + B.R) continue;
+    const [hI, lI] = st[i].top >= st[j].top ? [i, j] : [j, i], Hc = CRANES[hI], Lc = CRANES[lI];
+    const hiL = st[lI].top + ckHiAt(Lc, Math.max(0, d - Hc.R)); st[lI].hi = Math.max(st[lI].hi ?? -1e9, hiL);
+    const dv = st[hI].lo - hiL, dh = d - Lc.R, okV = dv >= V0, okH = dh >= H0;
+    const lvP = Hc.auto || Lc.auto ? 'wr' : 'bad';
+    pairs.push({ h: hI, l: lI, d, dv, dh, hiL, ok: okV && okH, okV, okH, lv: lvP });
+    if (!okV) { add(Hc.k, `${Hc.k} trên ${Lc.k}: chênh cao ${dv.toFixed(1)} m, cần ≥ ${V0} m (đỉnh thân ${fz(st[hI].top)} / ${fz(st[lI].top)})`, lvP); (lvP === 'bad' ? bad : warn).add(Lc.k); }
+    if (!okH) { add(Lc.k, `Đầu cần ${Lc.k} (R${Lc.R}) cách thân ${Hc.k} ${dh.toFixed(1)} m, cần ≥ ${H0} m: phải giới hạn góc quay`, lvP); (lvP === 'bad' ? bad : warn).add(Hc.k); }
+  }
+  return { st, iss, pairs, bad, warn, nBad: iss.filter(x => x.lv === 'bad').length, nWr: iss.filter(x => x.lv !== 'bad').length };
+}
+const esc = t => t.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
+function ckUI() {
+  const r = checkStep(CS); $('ckO').textContent = `Bước ${CS}/24`;
+  const pr = r.pairs.map(p => { const H = CRANES[p.h], L = CRANES[p.l];
+    return `<p class="${p.ok ? 'ok' : p.lv}">${H.k} trên ${L.k}: chênh ${p.dv.toFixed(1)} m · đầu cần ${L.k} cách thân ${H.k} ${p.dh.toFixed(1)} m</p>`; }).join('');
+  const own = r.iss.filter(x => !/ trên |^Đầu cần/.test(x.m));
+  $('ckNow').innerHTML = `<b>Bước ${CS}</b> · ${CS <= 1 ? 'lắp dựng ban đầu' : 'thi công sàn tầng ' + STEP_P[CS - 1]} · ${r.nBad ? `<span style="color:#e03131;font-weight:600">${r.nBad} lỗi</span>` : '<span style="color:#2b8a3e;font-weight:600">không có lỗi</span>'}${r.nWr ? ` · <span style="color:#e8590c;font-weight:600">${r.nWr} lưu ý (CT10, CT11 giả định)</span>` : ''}`
+    + `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Các cặp cẩu chồng vùng hoạt động</p>${pr}`
+    + (own.length ? `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Từng cẩu</p>` + own.map(x => `<p class="${x.lv}">${esc(x.m)}</p>`).join('') : '');
+  if ($('ckDlg').open) ckTable();
+  return r;
+}
+function ckTable() {
+  const how = $('ckShow').value, all = [];
+  let html = `<thead><tr><th>Bước</th><th>Thi công sàn</th>${CRANES.map(c => `<th style="color:${c.c}">${c.k}${c.auto ? '*' : ''}</th>`).join('')}<th>Lỗi (lưu ý)</th></tr></thead><tbody>`;
+  for (let s = 1; s <= 24; s++) {
+    const r = checkStep(s); r.iss.forEach(x => all.push(`<p class="${x.lv}"><b>Bước ${s}</b>: ${esc(x.m)}</p>`));
+    html += `<tr data-s="${s}"${s === CS ? ' class="cur"' : ''}><td>${s}</td><td>${STEP_P[s - 1]}</td>`;
+    CRANES.forEach((c, i) => {
+      const a = r.st[i], p = s > 1 ? cr(c, s - 1) : null, up = !p || a.n !== p.n;
+      const v = how === 'n' ? `${a.n}${a.b ? '' : ' (bỏ thân CB)'}` : how === 'top' ? fz(a.top) : how === 'clr' ? a.clr.toFixed(1) : a.free.toFixed(1);
+      const tip = `${c.k}: ${a.n} đốt ${c.sl} m${a.b ? ` + ${c.nb} thân cơ bản 7,5 m` : ''}, đỉnh thân ${fz(a.top)}, gông: ${a.ties.map(([t]) => t).join(', ') || 'chưa'}`;
+      html += `<td class="${r.bad.has(c.k) ? 'e' : r.warn.has(c.k) ? 'w' : up && s > 1 ? 'up' : ''}" title="${tip}">${v}${a.newTies.length ? `<sup>G${a.newTies.join(',')}</sup>` : ''}</td>`;
+    });
+    html += `<td>${r.nBad ? `<b style="color:#e03131">${r.nBad}</b>` : ''}${r.nWr ? ` <span style="color:#e8590c">(${r.nWr})</span>` : ''}</td></tr>`;
+  }
+  $('ckT').innerHTML = html + '</tbody>';
+  $('ckAll').innerHTML = all.length ? `<p class="mut" style="text-indent:0;padding:0;margin-top:10px">${all.filter(x => x.includes('class="bad"')).length} lỗi, ${all.filter(x => x.includes('class="wr"')).length} lưu ý trong 24 bước. Lưu ý (!) là chỗ dính CT10, CT11*: chưa có bản vẽ bước nên chiều cao là giả định.</p>` + all.filter(x => x.includes('class="bad"')).join('') + all.filter(x => x.includes('class="wr"')).join('') : '<p class="ok">Không có lỗi trong 24 bước với các ngưỡng đang đặt.</p>';
+}
+// đánh dấu trên mô hình: đường đỏ nối 2 đỉnh cẩu vi phạm + nhãn chênh cao
+function ckMarks(r) {
+  if (!$('ckMark').checked || !craneOn()) return;
+  const red = solid(0xe03131);
+  for (const p of r.pairs) if (!p.ok && p.lv === 'bad') {
+    const H = CRANES[p.h], L = CRANES[p.l], a = new THREE.Vector3(H.x, H.y, r.st[p.h].lo), b = new THREE.Vector3(L.x, L.y, p.hiL);
+    bar(cranes, red, a, b, .35);
+    const sp = sprite(`${H.k}/${L.k} ${!p.okV ? 'chênh ' + p.dv.toFixed(1) + ' m' : 'cần cách thân ' + p.dh.toFixed(1) + ' m'}`, '#e03131', '#fff', 2.4);
+    sp.position.copy(a).lerp(b, .5).setZ(Math.max(a.z, b.z) + 4); cranes.add(sp);
+  }
+}
+let ckTimer = null;
+function goStep(s) {
+  CS = Math.max(1, Math.min(24, s)); $('step').value = CS;
+  if ($('ckSync').checked) { for (const z of ZONES) ZS[z.k] = { P: STEP_P[CS - 1], st: 4 }; $('allO').textContent = '—'; zoneUI(); refreshAll(); }
+  else { buildCranes(); redraw(); }
+}
+function ckStop() { clearInterval(ckTimer); ckTimer = null; $('ckPlay').textContent = 'Chạy lần lượt'; $('ckPlay').classList.remove('on'); }
 function buildCranes() {
   disposeTree(cranes); cranes.clear(); $('stepO').textContent = `${CS}/24`; $('stepD').innerHTML = stepText(CS);
   if (craneOn()) for (const c of CRANES) cranes.add(crane(c, CS));
+  ckMarks(ckUI());
   buildCPB();
 }
 // ---------- concrete placing booms (BPTC cần phân phối CC01, CC02, 03/12/2026): mast centres = centres of the R32 circles on the site plan,
@@ -1133,6 +1260,21 @@ $('sR').addEventListener('change', () => { buildCranes(); redraw(); });
 $('sCPB').addEventListener('change', () => { buildCranes(); redraw(); });
 $('stepP').addEventListener('click', () => { for (const z of ZONES) ZS[z.k] = { P: STEP_P[CS - 1], st: 4 }; $('allO').textContent = '—'; save(); zoneUI(); refreshAll(); });
 $('ranh').addEventListener('change', applyRanh);
+$('ckPrev').addEventListener('click', () => { ckStop(); goStep(CS - 1); });
+$('ckNext').addEventListener('click', () => { ckStop(); goStep(CS + 1); });
+$('ckPlay').addEventListener('click', () => {
+  if (ckTimer) return ckStop();
+  if (CS >= 24) goStep(1);
+  $('ckPlay').textContent = 'Dừng'; $('ckPlay').classList.add('on');
+  ckTimer = setInterval(() => { if (CS >= 24) return ckStop(); goStep(CS + 1); }, 1600);
+});
+$('ckSync').addEventListener('change', () => { if ($('ckSync').checked) goStep(CS); });
+$('ckMark').addEventListener('change', () => { buildCranes(); redraw(); });
+['ckV', 'ckH', 'ckS', 'ckI', 'ckF', 'ckLo', 'ckHi'].forEach(id => $(id).addEventListener('input', () => { buildCranes(); redraw(); }));
+$('ckOpen').addEventListener('click', () => { ckTable(); $('ckDlg').showModal(); });
+$('ckClose').addEventListener('click', () => $('ckDlg').close());
+$('ckShow').addEventListener('change', ckTable);
+$('ckT').addEventListener('click', e => { const tr = e.target.closest('tr[data-s]'); if (!tr) return; ckStop(); goStep(+tr.dataset.s); $('ckDlg').close(); });
 $('env').addEventListener('change', () => { S.env = $('env').checked; applyEnv(); });
 $('yardCk').addEventListener('change', applyEnv);
 $('sSign').addEventListener('change', () => { buildSigns(); redraw(); });
