@@ -110,6 +110,7 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <label class="ck"><input type="checkbox" id="site">Hiện sân vườn hoàn thiện theo thiết kế</label>
   <label class="ck"><input type="checkbox" id="ranh" checked>Ranh tầng hầm (theo sàn hầm trong mô hình)</label>
   <label class="ck"><input type="checkbox" id="env" checked>Môi trường xung quanh: sông, cầu, đảo, khu biệt thự</label>
+  <label class="ck"><input type="checkbox" id="yardCk" checked>Bãi vật tư, kho xưởng tạm (theo ảnh flycam)</label>
 
   <h2>Bao che &amp; giáo khung H (3 đợt dầm I theo mặt cắt A-A)</h2>
   <div class="seg" role="group" aria-label="Chế độ giàn giáo">
@@ -911,9 +912,9 @@ let envSite = null;
   const HOLE = rrect(-24, -76, 254, 22, 16);   // công trường: để trống cho chế độ cắt đất xem hầm
   flat([[C.x - 3000, C.y - 3000], [C.x + 3000, C.y - 3000], [C.x + 3000, C.y + 3000], [C.x - 3000, C.y + 3000]], M.water, -1.0, [HOLE]);
   // bán đảo chính (công trình ở góc Tây-Bắc)
-  const PEN = [[-45, 42], [120, 48], [300, 46], [470, 30], [560, -40], [585, -200], [560, -420], [420, -505], [120, -515], [-60, -480], [-75, -300], [-62, -120]];
+  const PEN = [[-45, 92], [120, 98], [300, 90], [470, 50], [560, -40], [585, -200], [560, -420], [420, -505], [120, -515], [-60, -480], [-75, -300], [-62, -120]];
   flat(PEN, M.land, -0.74, [HOLE]);
-  envSite = flat(rrect(-30, -84, 262, 30, 12), new THREE.MeshLambertMaterial({ color: 0xc2b293, transparent: true }), -0.62);
+  envSite = flat(rrect(-48, -128, 266, 76, 14), new THREE.MeshLambertMaterial({ color: 0xc2b293, transparent: true }), -0.62);
   // bờ Tây, bờ Bắc xa, bờ Đông (đường chéo), đảo phía Nam
   const WEST = [[-200, 600], [-200, -900], [-2500, -900], [-2500, 600]];
   const NORTH = [[-200, 600], [1500, 600], [1500, 2500], [-2500, 2500], [-2500, 600]];
@@ -925,11 +926,11 @@ let envSite = null;
   flat(ISL, M.land, -0.74, [LAG]);
   // cầu: phía Bắc (từ mũi công trường sang đảo), phía Tây (sang bờ Tây)
   const bridge = (x0, y0, x1, y1, w) => { const L = Math.hypot(x1 - x0, y1 - y0), m = new THREE.Mesh(new THREE.BoxGeometry(L, w, 1.2), solid(0xb9b7b0)); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 2.2); m.rotation.z = Math.atan2(y1 - y0, x1 - x0); m.castShadow = true; env.add(m); for (let t = .12; t < .95; t += .16) { const p = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 4), solid(0xb9b7b0)); p.position.set(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, -0.4); env.add(p); } };
-  bridge(40, 46, 70, 214, 12); bridge(-62, -95, -205, -95, 16);
+  bridge(40, 96, 70, 214, 12); bridge(-62, -95, -205, -95, 16);
   // đường
-  strip(rrect(-34, -88, 266, 34, 16), 8, true);                                                  // vòng quanh công trường
-  strip([[-60, -95], [-34, -95]], 16); strip([[40, 34], [40, 48]], 12);
-  strip([[266, -27], [560, -27]], 10); strip([[118, -88], [118, -500]], 10); strip([[-30, -230], [560, -230]], 10); strip([[-40, -380], [560, -380]], 10);
+  strip(rrect(-52, -132, 270, 80, 18), 8, true);                                                  // vòng quanh công trường
+  strip([[-62, -95], [-52, -95]], 16); strip([[40, 80], [40, 98]], 12);
+  strip([[270, -27], [560, -27]], 10); strip([[118, -132], [118, -500]], 10); strip([[-30, -230], [560, -230]], 10); strip([[-40, -380], [560, -380]], 10);
   strip([[-205, -95], [-205, -880]], 12); strip([[-205, -95], [-900, -95]], 12);
   strip([[700, 380], [760, 120], [900, -150], [1200, -420]], 12);                                  // đường chéo bờ Đông
   strip(circ(120, 330, 135, 88, 40), 7, true);
@@ -943,7 +944,7 @@ let envSite = null;
       if (xe !== null) quad(LOT, x0, ry0, xe, ry1);
     }
   };
-  for (const [x0, x1] of [[-50, 30], [42, 112], [124, 196], [208, 280], [292, 364], [376, 448], [460, 540]]) block(x0, x1, -500, -110);
+  for (const [x0, x1] of [[-50, 30], [42, 112], [124, 196], [208, 280], [292, 364], [376, 448], [460, 540]]) block(x0, x1, -500, -150);
   for (const [x0, x1] of [[292, 364], [376, 448], [460, 540]]) block(x0, x1, -100, 30);
   // biệt thự trên đảo vành khuyên
   for (let k = 0; k < 44; k++) { const a = 2 * Math.PI * k / 44, x = 120 + 152 * Math.cos(a), y = 330 + 104 * Math.sin(a); VIL.push([x, y, 10.5, k % 4 === 0, a]); }
@@ -959,7 +960,7 @@ let envSite = null;
   env.add(vb, vr);
   // cây: viền bờ bán đảo, quanh công trường, trên đảo
   for (let i = 0; i < PEN.length; i++) { const a = PEN[i], b = PEN[(i + 1) % PEN.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 9) { const x = a[0] + (b[0] - a[0]) * s / L, y = a[1] + (b[1] - a[1]) * s / L; const cx = C.x - x, cy = -250 - y, l = Math.hypot(cx, cy) || 1; tree(x + cx / l * 6, y + cy / l * 6); } }
-  { const R = rrect(-40, -94, 272, 40, 18); for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 12) tree(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, .8); } }
+  { const R = rrect(-58, -138, 276, 86, 20); for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 12) tree(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, .8); } }
   for (let k = 0; k < 120; k++) { const a = 2 * Math.PI * k / 120, r = 118 + rnd() * 12; tree(120 + r * 1.3 * Math.cos(a), 330 + r * .85 * Math.sin(a)); }
   for (let i = 0; i < 500; i++) { const x = -2400 + rnd() * 2150, y = -880 + rnd() * 1450; if (Math.abs(y + 95) < 9) continue; tree(x, y, .9); }
   const canG = new THREE.IcosahedronGeometry(1, 0), trkG = new THREE.CylinderGeometry(.22, .3, 1, 5).rotateX(Math.PI / 2).translate(0, 0, .5);
@@ -985,7 +986,79 @@ function envLabels() {
   disposeTree(envLbl); envLbl.clear();
   for (const [t, x, y, z] of [['Sông', 330, 140, 14], ['Đảo biệt thự', 120, 330, 24], ['Khu biệt thự', 250, -300, 26], ['Cầu sang đảo', 55, 140, 12], ['Cầu sang bờ Tây', -135, -95, 12]]) { const s = sprite(t, '#33536b', '#fff', 10); s.position.set(x, y, z); envLbl.add(s); }
 }
-function applyEnv() { env.visible = S.env; envLbl.visible = S.env && $('sLbl').checked; ground.visible = !S.env; redraw(); }
+// ---------- bãi vật tư, kho xưởng tạm: bố trí theo ảnh flycam nhìn thẳng (Bắc ở trên), quy đổi ~6.15 px/m theo chiều dài khối đế
+// Bắc: kho xưởng mái tôn xanh ngọc, bãi thép, bãi gia công thép, khu che lưới, bãi cốp pha/giàn giáo, nhà kho nhỏ, bãi thép hình.
+// Nam: kho phía Tây, bãi ống/giàn giáo, khu xe và thép, bãi cốp pha, bãi bao vật liệu, bãi thép, bãi giàn giáo.
+const yard = new THREE.Group(), yardLbl = new THREE.Group(); scene.add(yard, yardLbl);
+const YARDS = [
+  // [nhãn, x0, y0, x1, y1, loại]
+  ['Kho xưởng, lán trại', 2, 33, 68, 68, 'shed'],
+  ['Bãi thép', 10, 19, 45, 30, 'rebar'],
+  ['Bãi vật tư', 81, 47, 97, 59, 'bags'],
+  ['Bãi gia công thép', 75, 19, 123, 43, 'shop'],
+  ['Khu che lưới', 143, 30, 161, 41, 'netted'],
+  ['Bãi cốp pha, giàn giáo', 130, 19, 171, 31, 'form'],
+  ['Kho vật tư', 166, 38, 180, 47, 'hut'],
+  ['Bãi cốp pha, giàn giáo', 179, 21, 236, 32, 'form'],
+  ['Bãi thép hình', 190, 35, 214, 46, 'rebar'],
+  ['Kho', -39, -105, -32, -85, 'hut'],
+  ['Bãi ống, giàn giáo', 0, -105, 39, -72, 'pipes'],
+  ['Khu xe, thép', 42, -101, 55, -75, 'rebar'],
+  ['Bãi cốp pha, thép', 58, -95, 108, -66, 'form'],
+  ['Bãi bao vật liệu', 110, -103, 138, -87, 'bags'],
+  ['Bãi thép', 161, -82, 188, -66, 'rebar'],
+  ['Bãi giàn giáo', 172, -100, 214, -86, 'form']];
+(function buildYard() {
+  let sd = 7101; const rnd = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const B = []; const bx = (x, y, z, lx, ly, lz, col, r = 0) => B.push([x, y, z, lx, ly, lz, r, col]);
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const pad = [];
+  for (const [, x0, y0, x1, y1, t] of YARDS) {
+    const W = x1 - x0, D = y1 - y0;
+    pad.push([x0, y0, x1, y1]);
+    if (t === 'shed') {
+      // 2 nhà xưởng lớn + nhà nhỏ, mái tôn xanh ngọc, 1 mái bạt xanh dương
+      for (const [a0, b0, a1, b1, hh, rc] of [[17, 49, 62, 68, 7.5, 0x8fd8c9], [9, 34, 68, 48, 6.5, 0x86d1c2], [2, 51, 16, 59, 4.5, 0x2f6fc9], [1, 34, 8, 40, 4, 0x5fb79a]]) {
+        bx((a0 + a1) / 2, (b0 + b1) / 2, 0, a1 - a0, b1 - b0, hh, 0xdfe3e6);
+        const half = (b1 - b0) / 2, rise = 1.4, sl = Math.hypot(half, rise), an = Math.atan2(rise, half);
+        for (const s2 of [-1, 1]) B.push([(a0 + a1) / 2, (b0 + b1) / 2 + s2 * half / 2, hh + rise / 2 - .1, a1 - a0 + .6, sl + .3, .18, 0, rc, -s2 * an]);
+      }
+    } else if (t === 'hut') {
+      bx((x0 + x1) / 2, (y0 + y1) / 2, 0, W, D, 4, 0xe9ecef); bx((x0 + x1) / 2, (y0 + y1) / 2, 4, W + .6, D + .6, .25, 0x7fcfc0);
+    } else if (t === 'rebar' || t === 'shop') {
+      // các bó thép dài nằm trên con kê gỗ, xếp theo hàng; bãi gia công có thêm bàn uốn và lán che nhỏ
+      for (let y = y0 + 1.5; y < y1 - 1; y += 2.6) {
+        let x = x0 + 1; while (x < x1 - 3) { const L = Math.min(x1 - 1 - x, 6 + rnd() * 6); bx(x + L / 2, y, .15, L, 1.2, .3 + rnd() * .5, pick([0x8b4a2b, 0x7a3f26, 0x9c5a35])); for (const s of [.15, .85]) bx(x + L * s, y, 0, .3, 1.5, .15, 0x8a6d3b); x += L + 1.2 + rnd() * 2; }
+      }
+      if (t === 'shop') {
+        for (const [a, b2] of [[82, 25], [95, 37], [108, 27]]) { bx(a, b2, 0, 8, 5, 3.4, 0xdfe3e6); bx(a, b2, 3.4, 8.6, 5.6, .2, 0x2f6fc9); }
+        for (let k = 0; k < 4; k++) bx(78 + k * 11, 41, 0, 6.06, 2.44, 2.6, pick([0xf1f3f5, 0x1d4f9e, 0xc92a2a]));
+      }
+    } else if (t === 'netted') {
+      bx((x0 + x1) / 2, (y0 + y1) / 2, 0, W, D, 3.2, 0x2f4a3a); // khung che lưới xanh đen
+      for (let x = x0 + 1; x < x1 - 1; x += 2.2) bx(x, y0 - .8, 0, 1.2, 1.2, .8 + rnd() * .6, 0x1d4f9e);
+    } else if (t === 'form' || t === 'pipes') {
+      // kiện cốp pha nhôm / khung giàn giáo / ống: pallet xếp theo ô, cao thấp khác nhau
+      const pal = t === 'pipes' ? [0xc92a2a, 0x9aa0a6, 0x868e96, 0xd9480f] : [0xd7dbdf, 0xc5cbd1, 0xeef0f2, 0x1d4f9e, 0xadb5bd];
+      for (let y = y0 + 1.2; y < y1 - 1; y += 2.4) for (let x = x0 + 1.2; x < x1 - 1.5; x += 3.1) { if (rnd() < .18) continue; bx(x + 1.2, y, 0, 2.4, 1.3, .5 + rnd() * 1.3, pick(pal)); }
+    } else if (t === 'bags') {
+      for (let y = y0 + 1; y < y1 - .5; y += 1.5) for (let x = x0 + 1; x < x1 - .5; x += 1.5) { if (rnd() < .12) continue; bx(x, y, 0, 1.25, 1.25, 1 + (rnd() < .3 ? 1 : 0), 0xf2f2ee); }
+    }
+  }
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0, .5), new THREE.MeshLambertMaterial({ color: 0xffffff }), B.length);
+  const d = new THREE.Object3D(), col = new THREE.Color();
+  B.forEach(([x, y, z, lx, ly, lz, r, c, tilt = 0], i) => { d.position.set(x, y, z - .6); d.rotation.set(tilt, 0, r); d.scale.set(lx, ly, lz); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, col.setHex(c)); });
+  im.castShadow = true; im.receiveShadow = true; yard.add(im);
+  // nền bãi (bê tông/đá dăm) hơi sáng hơn mặt bằng
+  const pos = []; for (const [x0, y0, x1, y1] of pad) pos.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  const pm = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xd6d0c2, polygonOffset: true, polygonOffsetFactor: -1 })); pm.position.z = -0.6; pm.receiveShadow = true; yard.add(pm);
+})();
+function yardLabels() {
+  disposeTree(yardLbl); yardLbl.clear();
+  for (const [t, x0, y0, x1, y1] of YARDS) { const s = sprite(t, '#7a4b16', '#fff', 2.6); s.position.set((x0 + x1) / 2, (y0 + y1) / 2, 9); yardLbl.add(s); }
+}
+function applyEnv() { env.visible = S.env; envLbl.visible = S.env && $('sLbl').checked; ground.visible = !S.env; yard.visible = $('yardCk').checked; yardLbl.visible = yard.visible && $('sLbl').checked; redraw(); }
 
 // ---------- basement boundary (ranh tầng hầm)
 const ranhG = new THREE.Group(); scene.add(ranhG);
@@ -1061,6 +1134,7 @@ $('sCPB').addEventListener('change', () => { buildCranes(); redraw(); });
 $('stepP').addEventListener('click', () => { for (const z of ZONES) ZS[z.k] = { P: STEP_P[CS - 1], st: 4 }; $('allO').textContent = '—'; save(); zoneUI(); refreshAll(); });
 $('ranh').addEventListener('change', applyRanh);
 $('env').addEventListener('change', () => { S.env = $('env').checked; applyEnv(); });
+$('yardCk').addEventListener('change', applyEnv);
 $('sSign').addEventListener('change', () => { buildSigns(); redraw(); });
 $('cage').addEventListener('input', () => { S.cage = $('cage').value / 100; $('cageO').textContent = $('cage').value + '%'; buildEquip(); redraw(); });
 $('sun').addEventListener('input', setSun);
@@ -1082,7 +1156,7 @@ R3.setAnimationLoop(now => {
 });
 resize(); eqUI();
 try {
-  await loadModel(); autoCranes(); buildTum(); await document.fonts.ready; envLabels(); ranhLabels(); applyEnv(); zoneUI(); setSun(); refreshAll(); view('sw'); $('load').classList.add('gone');
+  await loadModel(); autoCranes(); buildTum(); await document.fonts.ready; envLabels(); ranhLabels(); yardLabels(); applyEnv(); zoneUI(); setSun(); refreshAll(); view('sw'); $('load').classList.add('gone');
 } catch (e) { $('lt').textContent = 'Không tải được model.json (' + e.message + '). Hãy tải lại trang.'; }
 }
 </script>
