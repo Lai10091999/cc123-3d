@@ -580,30 +580,98 @@ const craneSignMat = k => decoMat('ct' + k, 300, 200, (g, w, h) => {
   g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c92a2a'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
   g.fillStyle = '#c92a2a'; g.font = '900 118px "Be Vietnam Pro", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, w / 2, h / 2 + 6);
 });
+// thanh giàn thép bằng InstancedMesh: list [ax, ay, az, bx, by, bz, cạnh tiết diện, màu]
+function members(list) {
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), list.length);
+  const d = new THREE.Object3D(), a = new THREE.Vector3(), b = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), col = new THREE.Color();
+  list.forEach((m, i) => { a.set(m[0], m[1], m[2]); b.set(m[3], m[4], m[5]); const L = a.distanceTo(b) || .01; d.position.copy(a).add(b).multiplyScalar(.5); d.quaternion.setFromUnitVectors(Z, b.sub(a).normalize()); d.scale.set(m[6], m[6], L); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, col.setHex(m[7])); });
+  im.castShadow = true; return im;
+}
 function crane(c, s) {
   const g = new THREE.Group(), { b, n, H, top } = cr(c, s), p = s > 1 ? cr(c, s - 1) : null; g.position.set(c.x, c.y, 0);
-  const yel = latMat(0xf2b705), neu = latMat(0xff6b00), dark = solid(0x343a40), conc2 = solid(0x9b978f);
+  const dark = solid(0x343a40), conc2 = solid(0x9b978f), YEL = 0xf0a500, NEU = 0xff5a00, RAIL = 0xf5b800, GRY = 0x5f666d;
   const fd = new THREE.Mesh(new THREE.BoxGeometry(6.5, 6.5, 1.6), conc2); fd.position.z = c.z0 - .8; g.add(fd);
-  // mast: sections added in this step drawn orange
   const zNew = p && n > p.n && b === p.b ? top - c.sl * (n - p.n) : top;
-  const m1 = new THREE.Mesh(latBox(1.7, 1.7, zNew - c.z0, 1.5), yel); m1.position.z = (c.z0 + zNew) / 2; m1.castShadow = true; g.add(m1);
-  if (zNew < top) { const m2 = new THREE.Mesh(latBox(1.72, 1.72, top - zNew, 1.5), neu); m2.position.z = (zNew + top) / 2; m2.castShadow = true; g.add(m2); }
-  if (b) for (let i = 1; i <= c.nb; i++) { const bs = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.9, .3), dark); bs.position.z = c.z0 + 7.5 * i; g.add(bs); }
-  // biển ký hiệu cẩu (CT1/CT2/CT3) treo trên 4 mặt thân
+  // ---- thân: mỗi đốt 4 thanh cánh + thanh ngang đầu đốt + thanh xiên zic-zắc trên 4 mặt (đốt vừa nâng tô cam)
+  const M = [], w = c.R >= 60 ? 1.8 : 1.6, hw = w / 2, CN = [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]];
+  const mb = (ax, ay, az, bx, by, bz, t, col) => M.push([ax, ay, az, bx, by, bz, t, col]);
+  const zs = [c.z0]; if (b) for (let i = 1; i <= c.nb; i++) zs.push(c.z0 + 7.5 * i); for (let i = 1; i <= n; i++) zs.push(zs[zs.length - 1] + c.sl);
+  for (let k = 0; k + 1 < zs.length; k++) {
+    const za = zs[k], zb = zs[k + 1], col = za >= zNew - .01 ? NEU : YEL, base = b && k < c.nb, nbay = Math.max(2, Math.round((zb - za) / (base ? 1.3 : 1.5)));
+    for (const [x, y] of CN) mb(x, y, za, x, y, zb, base ? .2 : .15, col);
+    for (let f = 0; f < 4; f++) {
+      const P = CN[f], Q = CN[(f + 1) % 4];
+      mb(P[0], P[1], za + .05, Q[0], Q[1], za + .05, .1, col);
+      for (let j = 0; j < nbay; j++) { const z0 = za + (zb - za) * j / nbay, z1 = za + (zb - za) * (j + 1) / nbay, [U, W] = j % 2 ? [Q, P] : [P, Q]; mb(U[0], U[1], z0, W[0], W[1], z1, .075, col); }
+    }
+    for (const [x, y] of CN) mb(x * 1.06, y * 1.06, zb - .12, x * 1.06, y * 1.06, zb + .12, .24, GRY); // bulông nối đốt
+  }
+  // lan can + sàn: dùng chung cho khung leo, mâm quay, cần đối trọng
+  const decks = [];
+  const railing = (x0, y0, x1, y1, z, open = -1) => {
+    const ed = [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
+    ed.forEach(([ax, ay, bx, by], e) => {
+      if (e === open) return; const L = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.round(L / 1.1));
+      for (const hz of [1.1, .55]) mb(ax, ay, z + hz, bx, by, z + hz, .045, RAIL);
+      for (let k = 0; k <= m; k++) { const t = k / m; mb(ax + (bx - ax) * t, ay + (by - ay) * t, z, ax + (bx - ax) * t, ay + (by - ay) * t, z + 1.1, .045, RAIL); }
+    });
+  };
+  // ---- khung leo (lồng nâng thân) ôm đỉnh thân, 2 sàn thao tác có lan can, kích thuỷ lực
+  if (top - c.z0 > 12) {
+    const cw = hw + .5, za = top - 8.4, zb = top - .7, C2 = [[-cw, -cw], [cw, -cw], [cw, cw], [-cw, cw]];
+    for (const [x, y] of C2) mb(x, y, za, x, y, zb, .16, YEL);
+    for (const z of [za, za + 2.6, za + 5.2, zb]) for (let f = 0; f < 4; f++) { const P = C2[f], Q = C2[(f + 1) % 4]; mb(P[0], P[1], z, Q[0], Q[1], z, .1, YEL); }
+    for (let f = 0; f < 3; f++) { const P = C2[f], Q = C2[(f + 1) % 4]; for (const [z0, z1] of [[za, za + 2.6], [za + 2.6, za + 5.2]]) mb(P[0], P[1], z0, Q[0], Q[1], z1, .08, YEL); }
+    for (const z of [za + .3, za + 3.4]) { const e = cw + .9; decks.push([0, 0, z, 2 * e, 2 * e]); railing(-e, -e, e, e, z, z > za + 1 ? 3 : -1); }
+    mb(cw - .2, 0, za + .4, hw + .1, 0, za + 4.2, .22, GRY); // kích thuỷ lực
+  }
+  // ---- mâm quay (cố định trên đỉnh thân)
+  const tt = new THREE.Mesh(new THREE.BoxGeometry(w + .6, w + .6, .55), solid(0xd99a00)); tt.position.z = top - .3; tt.castShadow = true; g.add(tt);
+  const im = members(M); g.add(im);
+  // biển ký hiệu cẩu treo 4 mặt thân: ở chân và ngay dưới khung leo
   const sign = craneSignMat(c.k), sz = Math.max(c.z0 + 2, 1.8);
-  // một bộ ở chân cẩu (như ảnh) và một bộ ngay dưới cụm quay để nhìn thấy từ xa
-  for (const z of [sz, top - 3.5]) for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) facePanel(g, sign, nx * .9, ny * .9, z, nx, ny, 1.5, 1.0);
-  // slewing unit, cab, jib, counter-jib (flat-top)
+  for (const z of [sz, top - 10]) for (const [nx, ny] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) facePanel(g, sign, nx * (hw + .12), ny * (hw + .12), z, nx, ny, 1.5, 1.0);
+  // ---- phần quay: vành quay, sàn có lan can, cabin, cần tam giác, cần đối trọng phẳng, khối đối trọng, tời
   const hd = new THREE.Group(); hd.position.z = top; hd.rotation.z = rad(c.dir); g.add(hd);
-  const sl = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 1.2, 20), dark); sl.rotation.x = Math.PI / 2; sl.position.z = .6; hd.add(sl);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 2), solid(0xe9ecef)); cab.position.set(.9, 1.6, 1.4); cab.castShadow = true; hd.add(cab);
-  const jib = new THREE.Mesh(latBox(c.R, 1.4, 1.6, 1.6), yel); jib.position.set(c.R / 2 + .6, 0, 2); jib.castShadow = true; hd.add(jib);
-  const cj = new THREE.Mesh(latBox(13, 1.8, 1.1, 1.6), yel); cj.position.set(-7.1, 0, 1.75); cj.castShadow = true; hd.add(cj);
-  for (const dy of [-.6, .6]) { const cw = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 2.6), conc2); cw.position.set(-12, dy, .6); cw.castShadow = true; hd.add(cw); }
+  const H2 = []; const hb = (ax, ay, az, bx, by, bz, t, col = YEL) => H2.push([ax, ay, az, bx, by, bz, t, col]);
+  const sl = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, .45, 28), dark); sl.rotation.x = Math.PI / 2; sl.position.z = .22; hd.add(sl);
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.0, .35), solid(0xe0a200)); plat.position.z = .62; plat.castShadow = true; hd.add(plat);
+  // cabin bên hông, kính phía trước
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 2.1), [solid(0x9cc3dc), solid(0xeef0f2), solid(0xeef0f2), solid(0xeef0f2), solid(0xeef0f2), solid(0xeef0f2)]); cab.position.set(.7, 2.25, 1.1); cab.castShadow = true; hd.add(cab);
+  // cần: giàn tam giác, 2 cánh dưới + 1 cánh trên, khoang 2 m, xiên zic-zắc 2 mặt bên, thanh ngang đáy
+  const jy = .7, jz0 = .85, jz1 = 2.3, x0 = 1.3, nP = Math.max(4, Math.round((c.R - x0) / 2)), pL = (c.R - x0) / nP;
+  for (const s2 of [-1, 1]) hb(x0, s2 * jy, jz0, c.R, s2 * jy * .7, jz0, .14);
+  hb(x0, 0, jz1, c.R - pL / 2, 0, jz0 + (jz1 - jz0) * .55, .14);
+  for (let k = 0; k <= nP; k++) {
+    const xa = x0 + k * pL, xt = xa + pL / 2, ts = 1 - .3 * k / nP, zt = jz1 - (jz1 - jz0) * .45 * Math.min(1, (xt - x0) / (c.R - x0));
+    hb(xa, -jy * ts, jz0, xa, jy * ts, jz0, .07);
+    if (k < nP) for (const s2 of [-1, 1]) { const tn = 1 - .3 * (k + 1) / nP; hb(xa, s2 * jy * ts, jz0, xt, 0, zt, .07); hb(xt, 0, zt, xa + pL, s2 * jy * tn, jz0, .07); }
+  }
+  for (const s2 of [-1, 1]) hb(-.6, s2 * 1.1, .8, x0, s2 * jy, jz0, .14); // chân cần
+  for (const s2 of [-1, 1]) hb(-.2, s2 * .9, .8, x0, 0, jz1, .1);
+  // cần đối trọng: giàn phẳng 2 cánh dưới + 2 cánh trên, sàn đi lại, lan can
+  const CL = Math.round(.3 * c.R + 2), cy = 1.0, cz0 = .8, cz1 = 1.55, nC = Math.round(CL / 2);
+  for (const s2 of [-1, 1]) { hb(-.6, s2 * cy, cz0, -CL, s2 * cy, cz0, .15); hb(-.6, s2 * cy, cz1, -CL, s2 * cy, cz1, .1); }
+  for (let k = 0; k <= nC; k++) { const xa = -.6 - (CL - .6) * k / nC, xb = -.6 - (CL - .6) * (k + 1) / nC;
+    hb(xa, -cy, cz0, xa, cy, cz0, .07); for (const s2 of [-1, 1]) { hb(xa, s2 * cy, cz0, xa, s2 * cy, cz1, .07); if (k < nC) hb(xa, s2 * cy, cz0, xb, s2 * cy, cz1, .06); } }
+  decks.push([-(CL + .6) / 2, 0, cz0 + .05, CL - .6, 2 * cy - .1, hd]);
+  for (const s2 of [-1, 1]) for (let k = 0; k <= nC; k++) { const xa = -.6 - (CL - .6) * k / nC; hb(xa, s2 * (cy + .05), cz1, xa, s2 * (cy + .05), cz1 + 1.0, .04, RAIL); }
+  for (const s2 of [-1, 1]) for (const hz of [.5, 1.0]) hb(-.6, s2 * (cy + .05), cz1 + hz, -CL, s2 * (cy + .05), cz1 + hz, .04, RAIL);
+  // lan can sàn mâm quay
+  for (const [ax, ay, bx, by] of [[-1.7, -1.5, 1.7, -1.5], [1.7, -1.5, 1.7, 1.5], [-1.7, 1.5, 1.7, 1.5]]) for (const hz of [.55, 1.1]) hb(ax, ay, .8 + hz, bx, by, .8 + hz, .045, RAIL);
+  const hm = members(H2); hd.add(hm);
+  for (const [x, y, z, L, W, grp] of decks) { const d = new THREE.Mesh(new THREE.BoxGeometry(L, W, .08), solid(0x8d939a)); d.position.set(x, y, z); (grp || g).add(d); }
+  // khối đối trọng treo cuối cần (đen), tời và tủ điện trên cần đối trọng
+  const cwN = c.R >= 60 ? 5 : 4;
+  for (let k = 0; k < cwN; k++) { const cw2 = new THREE.Mesh(new THREE.BoxGeometry(.42, 2.2, 3.4), solid(0x23272b)); cw2.position.set(-CL + .5 + k * .46, 0, cz0 - .6); cw2.castShadow = true; hd.add(cw2); }
+  const win = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.5, 1.2), solid(0x3d4247)); win.position.set(-CL * .55, 0, cz1 + .65); win.castShadow = true; hd.add(win);
+  const drm = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 1.3, 16), solid(0xd99a00)); drm.position.set(-CL * .55 + 1.4, 0, cz1 + .5); hd.add(drm);
+  const ebx = new THREE.Mesh(new THREE.BoxGeometry(1.0, .7, 1.4), solid(0xeef0f2)); ebx.position.set(-2.6, .4, cz1 + .7); hd.add(ebx);
+  // xe con + cáp + móc
   const tr = .55 * c.R, hookZ = Math.max(c.z0 + 4, top - 22);
-  const trol = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, .5), dark); trol.position.set(tr, 0, .95); hd.add(trol);
-  const rope = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, top + .95 - hookZ), dark); rope.position.set(tr, 0, (.95 + hookZ - top) / 2); hd.add(rope);
-  const hk = new THREE.Mesh(new THREE.BoxGeometry(.7, .5, .9), solid(0xe8590c)); hk.position.set(tr, 0, hookZ - top); hd.add(hk);
+  const trol = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.7, .45), dark); trol.position.set(tr, 0, jz0 - .3); hd.add(trol);
+  for (const dy of [-.25, .25]) { const rope = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, top + jz0 - .5 - hookZ), dark); rope.position.set(tr, dy, (jz0 - .5 + hookZ - top) / 2); hd.add(rope); }
+  const blk = new THREE.Mesh(new THREE.BoxGeometry(.5, .8, .6), solid(0xf0a500)); blk.position.set(tr, 0, hookZ - top + .9); hd.add(blk);
   if ($('sR').checked) {
     const pts = []; for (let a = 0; a <= 96; a++) pts.push(new THREE.Vector3(Math.cos(a / 96 * 2 * Math.PI) * c.R, Math.sin(a / 96 * 2 * Math.PI) * c.R, top + 1.2));
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xf08c00 })));
