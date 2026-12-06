@@ -19,7 +19,7 @@
 html,body{height:100%}
 body{margin:0;background:#dfe7ee;color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#bar{position:fixed;top:10px;left:10px;right:350px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none}
+#bar{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none}
 #bar>*{pointer-events:auto}
 .ttl{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;box-shadow:0 2px 10px #0002}
 .ttl b{display:block;font-size:20px;line-height:1.1}
@@ -29,10 +29,37 @@ button{flex:none;font:600 14px/1 "Be Vietnam Pro",system-ui,sans-serif;min-heigh
 button:hover{border-color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#panel{position:fixed;top:10px;right:10px;bottom:10px;width:330px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow-y:auto;box-shadow:0 4px 18px #0003;padding:6px 16px 16px}
+#rail{position:fixed;left:10px;top:var(--top,118px);display:flex;flex-direction:column;gap:4px;padding:8px 6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px #0003;z-index:2}
+#rail button{all:unset;box-sizing:border-box;width:64px;padding:8px 2px 7px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--mut);font:600 11px/1.15 "Be Vietnam Pro",system-ui,sans-serif;text-align:center}
+#rail button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail button:hover{color:var(--ink);background:var(--soft)}
+#rail button.on{color:var(--acc);background:light-dark(#fff1e6,#3a2414)}
+#rail button:focus-visible{outline:3px solid var(--acc)}
+#panel{position:fixed;left:92px;top:var(--top,118px);width:370px;max-height:calc(100vh - var(--top,118px) - 12px);background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow-y:auto;box-shadow:0 6px 24px #0003;padding:0 16px 16px;z-index:2}
+#panel .ph{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:flex-start;gap:8px;padding:12px 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#panel .tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+#panel .tabs button{min-height:34px;padding:0 13px;border-radius:999px;font-size:13px;box-shadow:none;background:var(--soft)}
+#panel .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#panel .px{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:20px;line-height:1;box-shadow:none}
+#panel .tp{padding-top:4px}
+.tl{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:13px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tl li{position:relative}
+.tl button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px 8px 30px;border-radius:12px;cursor:pointer;position:relative}
+.tl button::before{content:"";position:absolute;left:9px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--mut)}
+.tl button:hover{background:var(--soft)}
+.tl button.on{background:light-dark(#eef0f3,#23272c)}
+.tl button.on::before{background:var(--acc);border-color:var(--acc)}
+.tl button:focus-visible{outline:3px solid var(--acc)}
+.tl small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.tl button.on small{color:var(--acc)}
+.tl button>b{display:block;font-size:15px;line-height:1.3}
+.tl button>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:var(--mut);line-height:1.4;margin-top:2px}
+.tl button.on>span{-webkit-line-clamp:unset}
+.tl button>span b{font-weight:600;color:var(--ink)}
+.tl .hz small{color:#2b8a3e}
 #panel.hide{display:none}
-#panel h2{font-size:15px;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
-#panel h2:first-child{border-top:0;padding-top:4px}
+
 .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
 .row label{flex:1}
 .row output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -53,7 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 td,th{padding:3px 4px;text-align:right}
 th:first-child,td:first-child{text-align:left}
 td input{width:66px;font:14px "Be Vietnam Pro",system-ui,sans-serif;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);text-align:right}
-#info{position:fixed;left:10px;bottom:10px;width:min(380px,calc(100vw - 370px));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0002;font-size:13px}
+#info{position:fixed;right:10px;bottom:10px;width:min(380px,calc(100vw - 500px));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px #0002;font-size:13px}
 #info .k{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
 #info .k span:nth-child(odd){color:var(--mut)}
 #info h3{font-size:14px;margin:9px 0 4px;padding-top:8px;border-top:1px solid var(--line)}
@@ -85,7 +112,9 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
 @media(max-width:720px){
  #bar{right:10px}
  .ttl b{font-size:17px}.ttl span{display:none}
- #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:56vh;border-radius:14px 14px 0 0}
+ #rail{top:auto;bottom:0;left:0;right:0;flex-direction:row;justify-content:space-around;border-radius:14px 14px 0 0;padding:4px}
+ #rail button{width:auto;flex:1;font-size:10px}
+ #panel{top:auto;left:0;right:0;bottom:66px;width:auto;max-height:52vh;border-radius:14px 14px 0 0}
  #info{width:auto;right:10px;display:none}
  #info.m{display:block}
 }
@@ -110,25 +139,68 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   </nav>
 </header>
 
+<nav id="rail" aria-label="Các mục điều khiển">
+  <button data-g="tien" class="on" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h6"/></svg><span>Tiến độ</span></button>
+  <button data-g="cau" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M7 3l13 3.5M7 3L3 6.5h4M7 8h9M18 6v7M16.5 13h3M4 21h6M7 13l3-3M7 18l3-3"/></svg><span>Cẩu tháp</span></button>
+  <button data-g="bao" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 9h16M4 15h16M12 3v18M4 3l8 6M12 9l8 6M4 15l8 6"/></svg><span>Bao che</span></button>
+  <button data-g="tb" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 3v18M8.5 9l2-2 2 2M11.5 15l2 2 2-2"/></svg><span>Thiết bị</span></button>
+  <button data-g="ht" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Hiển thị</span></button>
+  <button data-g="as" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Ánh sáng</span></button>
+</nav>
 <aside id="panel" aria-label="Bảng điều khiển">
-  <h2>Tiến độ từng khu</h2>
-  <p class="mut">Mặc định đặt theo ảnh flycam. Mỗi khu chọn sàn cao nhất đã đổ và việc đang làm ở tầng trên.</p>
+<div class="grp" data-g="tien">
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Tiến độ"><button role="tab" data-t="tl" class="on">Dòng thời gian</button><button role="tab" data-t="zn">Từng khu</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="tl">
+<p class="mut">Các bước phối cẩu theo bản vẽ gông cẩu PA2. Chọn một bước thì cả công trình, cẩu tháp và bao che đổi theo bước đó.</p>
+<ol class="tl" id="tl"></ol>
+  </div>
+  <div class="tp" data-t="zn" hidden>
+<p class="mut">Mặc định đặt theo ảnh flycam. Mỗi khu chọn sàn cao nhất đã đổ và việc đang làm ở tầng trên.</p>
   <div id="zones"></div>
   <div class="act"><button id="zreset">Về hiện trạng theo ảnh</button></div>
   <div class="row" style="margin-top:12px"><label for="all">Mô phỏng: đổ cả công trình đến</label><output id="allO">Mái</output></div>
   <input type="range" id="all" min="1" max="27" value="27">
   <div class="row"><label for="lag">Tường, vách chậm sau kết cấu</label><output id="lagO">0 tầng</output></div>
   <input type="range" id="lag" min="0" max="10" value="0">
-  <label class="ck"><input type="checkbox" id="ghost">Hiện khung bóng các tầng chưa làm</label>
-  <label class="ck"><input type="checkbox" id="fresh" checked>Tô màu sàn vừa đổ</label>
-  <label class="ck"><input type="checkbox" id="cut">Cắt đất, xem tầng hầm và móng</label>
-  <label class="ck"><input type="checkbox" id="site">Hiện sân vườn hoàn thiện theo thiết kế</label>
-  <label class="ck"><input type="checkbox" id="ranh" checked>Ranh tầng hầm (theo sàn hầm trong mô hình)</label>
-  <label class="ck"><input type="checkbox" id="env" checked>Môi trường xung quanh: sông, cầu, đảo, khu biệt thự</label>
-  <label class="ck"><input type="checkbox" id="yardCk" checked>Bãi vật tư, kho xưởng tạm (theo ảnh flycam)</label>
-
-  <h2>Bao che &amp; giáo khung H (3 đợt dầm I theo mặt cắt A-A)</h2>
-  <div class="seg" role="group" aria-label="Chế độ giàn giáo">
+  </div>
+</div>
+<div class="grp" data-g="cau" hidden>
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Cẩu tháp"><button role="tab" data-t="ct" class="on">Cẩu &amp; cần PP</button><button role="tab" data-t="kt">Kiểm tra</button><button role="tab" data-t="ng">Ngưỡng</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="ct">
+<p class="mut">Theo bản vẽ BPTC gông cẩu tháp PA2 (04/12/2026) tòa CC01, CC02: CT6 WA-6015-8A R50, CT7 TC7525-16D R60 (có đỉnh tháp, cáp giằng), CT8 LT6520-10 R50, CT9 XGT6515B-10S R60. CT10 QTZ125 R60, CT11 QTZ160 R50 (tòa CC03): bản vẽ không ghi chữ, số đốt đếm trên hình mặt cắt từng bước (đốt 3 m + 1 thân cơ bản 7.5 m); tầng gông CT10, CT11 bản vẽ chưa thể hiện nên là giả định. Đốt màu cam là đốt nâng ở bước đang xem, gông đỏ tươi là gông mới lắp.</p>
+  <label class="ck"><input type="checkbox" id="sCT" checked>Hiện cẩu tháp và gông</label>
+  <label class="ck"><input type="checkbox" id="sCPB" checked>Cần phân phối bê tông CPB1–CPB4</label>
+  <p class="mut">Theo BPTC cần phân phối CC01, CC02 (03/12/2026): tầm với R32, lỗ chờ từ tầng 4 đến tầng 24, gông ở 3 sàn trên cùng và leo theo tiến độ từng khu. Tên CPB1–CPB4 do trang tự đặt.</p>
+  <label class="ck"><input type="checkbox" id="sR">Vòng tầm với (cẩu R50/R60, cần phân phối R32)</label>
+  <div class="row"><label for="step">Bước phối cẩu</label><output id="stepO">1/24</output></div>
+  <input type="range" id="step" min="1" max="24" value="1">
+  <p class="mut" id="stepD"></p>
+  <p class="mut">Đổi bước phối cẩu thì tiến độ cả công trình tự đổi theo bước đó. Muốn quay lại hiện trạng thì bấm "Về hiện trạng theo ảnh" ở mục Tiến độ từng khu.</p>
+  </div>
+  <div class="tp" data-t="kt" hidden>
+<p class="mut">Soát từng bước theo số liệu đang nạp từ bản vẽ gông cẩu: số đốt, cao độ đỉnh thân, gông, chênh cao giữa các cẩu có vùng hoạt động chồng nhau, khoảng cách đầu cần tới thân cẩu khác, khoảng hở với sàn đang thi công. Đối chiếu với các tờ "MẶT CẮT THI CÔNG BƯỚC n".</p>
+  <div class="act"><button id="ckPrev" aria-label="Bước trước">◀</button><output id="ckO" style="font-weight:600;min-width:64px;text-align:center">Bước 1</output><button id="ckNext" aria-label="Bước sau">▶</button><button id="ckPlay">Chạy lần lượt</button></div>
+  <label class="ck"><input type="checkbox" id="ckMark" checked>Đánh dấu cặp cẩu vi phạm trên mô hình</label>
+  <div id="ckSv" style="margin-top:8px"></div>
+  <div id="ckNow" class="ckb" aria-live="polite"></div>
+  <div class="act"><button id="ckOpen">Bảng kiểm tra 24 bước</button></div>
+  </div>
+  <div class="tp" data-t="ng" hidden>
+<div class="row"><label for="ckV">Chênh cao tối thiểu giữa 2 cẩu chồng vùng (m)</label><input type="number" id="ckV" value="2" min="0" step="0.5"></div>
+    <div class="row"><label for="ckH">Đầu cần cẩu thấp cách thân cẩu cao tối thiểu (m)</label><input type="number" id="ckH" value="2" min="0" step="0.5"></div>
+    <div class="row"><label for="ckS">Cần cao hơn sàn đang thi công tối thiểu (m)</label><input type="number" id="ckS" value="6" min="0" step="0.5"></div>
+    <div class="row"><label for="ckI">Chiều cao tự đứng tối đa khi chưa gông (m)</label><input type="number" id="ckI" value="0" min="0" step="1"></div>
+    <div class="row"><label for="ckF">Chiều cao tự do trên gông cao nhất tối đa (m)</label><input type="number" id="ckF" value="0" min="0" step="1"></div>
+    <div class="row"><label for="ckLo">Điểm thấp nhất của cẩu cao: dưới đỉnh thân (m)</label><input type="number" id="ckLo" value="1.5" min="-5" step="0.1"></div>
+    <div class="row"><label for="ckHi">Điểm cao nhất của cẩu thấp: trên đỉnh thân (m)</label><input type="number" id="ckHi" value="2.5" min="0" step="0.1"></div>
+    <p class="mut">Chênh cao = (đỉnh thân cẩu cao − điểm thấp nhất: đáy khối đối trọng, móc ở vị trí cao nhất) − (đỉnh thân cẩu thấp + điểm cao nhất: đỉnh cần, cabin). CT7 có đỉnh tháp cao ~11 m: chỉ tính đỉnh tháp và cáp giằng khi cần cẩu cao quét qua phần đó. Hai ngưỡng 2 m theo quy định chung khi lắp nhiều cẩu tháp. Chiều cao tự do để 0 là bỏ qua: nhập theo catalogue từng cẩu để kiểm tra.</p>
+  </div>
+</div>
+<div class="grp" data-g="bao" hidden>
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Bao che"><button role="tab" data-t="bc" class="on">Bao che & giáo H</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="bc">
+<p class="mut">3 đợt dầm I theo mặt cắt A-A.</p>
+<div class="seg" role="group" aria-label="Chế độ giàn giáo">
     <button data-sc="full">Bao kín từ mặt đất</button>
     <button data-sc="climb">Giàn leo theo tiến độ</button>
     <button data-sc="block" class="on">Theo đợt</button>
@@ -145,55 +217,44 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <div class="row"><label for="netA">Độ kín lưới xanh</label><output id="netAO">50%</output></div>
   <input type="range" id="netA" min="10" max="95" value="50">
   <label class="ck"><input type="checkbox" id="shore" checked>Hiện giàn chống sàn</label>
-
-  <h2>Cẩu tháp, gông và cần phân phối</h2>
-  <p class="mut">Theo bản vẽ BPTC gông cẩu tháp PA2 (04/12/2026) tòa CC01, CC02: CT6 WA-6015-8A R50, CT7 TC7525-16D R60 (có đỉnh tháp, cáp giằng), CT8 LT6520-10 R50, CT9 XGT6515B-10S R60. CT10 QTZ125 R60, CT11 QTZ160 R50 (tòa CC03): bản vẽ không ghi chữ, số đốt đếm trên hình mặt cắt từng bước (đốt 3 m + 1 thân cơ bản 7.5 m); tầng gông CT10, CT11 bản vẽ chưa thể hiện nên là giả định. Đốt màu cam là đốt nâng ở bước đang xem, gông đỏ tươi là gông mới lắp.</p>
-  <label class="ck"><input type="checkbox" id="sCT" checked>Hiện cẩu tháp và gông</label>
-  <label class="ck"><input type="checkbox" id="sCPB" checked>Cần phân phối bê tông CPB1–CPB4</label>
-  <p class="mut">Theo BPTC cần phân phối CC01, CC02 (03/12/2026): tầm với R32, lỗ chờ từ tầng 4 đến tầng 24, gông ở 3 sàn trên cùng và leo theo tiến độ từng khu. Tên CPB1–CPB4 do trang tự đặt.</p>
-  <label class="ck"><input type="checkbox" id="sR">Vòng tầm với (cẩu R50/R60, cần phân phối R32)</label>
-  <div class="row"><label for="step">Bước phối cẩu</label><output id="stepO">1/24</output></div>
-  <input type="range" id="step" min="1" max="24" value="1">
-  <p class="mut" id="stepD"></p>
-  <p class="mut">Đổi bước phối cẩu thì tiến độ cả công trình tự đổi theo bước đó. Muốn quay lại hiện trạng thì bấm "Về hiện trạng theo ảnh" ở mục Tiến độ từng khu.</p>
-
-  <h2>Kiểm tra bước phối cẩu</h2>
-  <p class="mut">Soát từng bước theo số liệu đang nạp từ bản vẽ gông cẩu: số đốt, cao độ đỉnh thân, gông, chênh cao giữa các cẩu có vùng hoạt động chồng nhau, khoảng cách đầu cần tới thân cẩu khác, khoảng hở với sàn đang thi công. Đối chiếu với các tờ "MẶT CẮT THI CÔNG BƯỚC n".</p>
-  <div class="act"><button id="ckPrev" aria-label="Bước trước">◀</button><output id="ckO" style="font-weight:600;min-width:64px;text-align:center">Bước 1</output><button id="ckNext" aria-label="Bước sau">▶</button><button id="ckPlay">Chạy lần lượt</button></div>
-  <label class="ck"><input type="checkbox" id="ckMark" checked>Đánh dấu cặp cẩu vi phạm trên mô hình</label>
-  <div id="ckSv" style="margin-top:8px"></div>
-  <div id="ckNow" class="ckb" aria-live="polite"></div>
-  <div class="act"><button id="ckOpen">Bảng kiểm tra 24 bước</button></div>
-  <details>
-    <summary>Ngưỡng kiểm tra</summary>
-    <div class="row"><label for="ckV">Chênh cao tối thiểu giữa 2 cẩu chồng vùng (m)</label><input type="number" id="ckV" value="2" min="0" step="0.5"></div>
-    <div class="row"><label for="ckH">Đầu cần cẩu thấp cách thân cẩu cao tối thiểu (m)</label><input type="number" id="ckH" value="2" min="0" step="0.5"></div>
-    <div class="row"><label for="ckS">Cần cao hơn sàn đang thi công tối thiểu (m)</label><input type="number" id="ckS" value="6" min="0" step="0.5"></div>
-    <div class="row"><label for="ckI">Chiều cao tự đứng tối đa khi chưa gông (m)</label><input type="number" id="ckI" value="0" min="0" step="1"></div>
-    <div class="row"><label for="ckF">Chiều cao tự do trên gông cao nhất tối đa (m)</label><input type="number" id="ckF" value="0" min="0" step="1"></div>
-    <div class="row"><label for="ckLo">Điểm thấp nhất của cẩu cao: dưới đỉnh thân (m)</label><input type="number" id="ckLo" value="1.5" min="-5" step="0.1"></div>
-    <div class="row"><label for="ckHi">Điểm cao nhất của cẩu thấp: trên đỉnh thân (m)</label><input type="number" id="ckHi" value="2.5" min="0" step="0.1"></div>
-    <p class="mut">Chênh cao = (đỉnh thân cẩu cao − điểm thấp nhất: đáy khối đối trọng, móc ở vị trí cao nhất) − (đỉnh thân cẩu thấp + điểm cao nhất: đỉnh cần, cabin). CT7 có đỉnh tháp cao ~11 m: chỉ tính đỉnh tháp và cáp giằng khi cần cẩu cao quét qua phần đó. Hai ngưỡng 2 m theo quy định chung khi lắp nhiều cẩu tháp. Chiều cao tự do để 0 là bỏ qua: nhập theo catalogue từng cẩu để kiểm tra.</p>
-  </details>
-
-  <h2>Thiết bị và biển báo</h2>
-  <label class="ck"><input type="checkbox" id="sVT" checked>Vận thăng đôi VT1–VT4 (SC200/200G)</label>
+  </div>
+</div>
+<div class="grp" data-g="tb" hidden>
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Thiết bị"><button role="tab" data-t="vt" class="on">Vận thăng &amp; biển</button><button role="tab" data-t="vp">Toạ độ</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="vt">
+<label class="ck"><input type="checkbox" id="sVT" checked>Vận thăng đôi VT1–VT4 (SC200/200G)</label>
   <div class="row"><label for="cage">Cao độ lồng vận thăng</label><output id="cageO">60%</output></div>
   <input type="range" id="cage" min="0" max="100" value="60">
   <label class="ck"><input type="checkbox" id="sSign" checked>Biển số tầng (tầng chẵn)</label>
   <label class="ck"><input type="checkbox" id="sLbl" checked>Nhãn hiện trạng 3D</label>
-  <details>
-    <summary>Vị trí vận thăng</summary>
-    <p class="mut">Theo BPTC vận thăng tòa CC01, CC02 (27/10/2026). Toạ độ theo hệ trục file IFC (m), hướng là góc mặt ngoài (độ). Gông vào sàn tầng 2, 4, 6…</p>
+  </div>
+  <div class="tp" data-t="vp" hidden>
+<p class="mut">Theo BPTC vận thăng tòa CC01, CC02 (27/10/2026). Toạ độ theo hệ trục file IFC (m), hướng là góc mặt ngoài (độ). Gông vào sàn tầng 2, 4, 6…</p>
     <table><thead><tr><th></th><th>X</th><th>Y</th><th>Hướng</th></tr></thead><tbody id="eq"></tbody></table>
     <div class="act"><button id="rst">Khôi phục mặc định</button></div>
-  </details>
-
-  <h2>Ánh sáng và chuyển động</h2>
-  <div class="row"><label for="sun">Giờ trong ngày (Nha Trang)</label><output id="sunO"></output></div>
+  </div>
+</div>
+<div class="grp" data-g="ht" hidden>
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Hiển thị"><button role="tab" data-t="hs" class="on">Lớp hiển thị</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="hs">
+<label class="ck"><input type="checkbox" id="ghost">Hiện khung bóng các tầng chưa làm</label>
+  <label class="ck"><input type="checkbox" id="fresh" checked>Tô màu sàn vừa đổ</label>
+  <label class="ck"><input type="checkbox" id="cut">Cắt đất, xem tầng hầm và móng</label>
+  <label class="ck"><input type="checkbox" id="site">Hiện sân vườn hoàn thiện theo thiết kế</label>
+  <label class="ck"><input type="checkbox" id="ranh" checked>Ranh tầng hầm (theo sàn hầm trong mô hình)</label>
+  <label class="ck"><input type="checkbox" id="env" checked>Môi trường xung quanh: sông, cầu, đảo, khu biệt thự</label>
+  <label class="ck"><input type="checkbox" id="yardCk" checked>Bãi vật tư, kho xưởng tạm (theo ảnh flycam)</label>
+  </div>
+</div>
+<div class="grp" data-g="as" hidden>
+  <div class="ph"><div class="tabs" role="tablist" aria-label="Ánh sáng"><button role="tab" data-t="ld" class="on">Ánh sáng, chuyển động</button></div><button class="px" aria-label="Đóng bảng">×</button></div>
+  <div class="tp" data-t="ld">
+<div class="row"><label for="sun">Giờ trong ngày (Nha Trang)</label><output id="sunO"></output></div>
   <input type="range" id="sun" min="360" max="1080" step="5" value="570">
   <label class="ck"><input type="checkbox" id="rot">Tự xoay quanh công trình</label>
   <p class="mut">Kéo chuột trái để xoay, chuột phải hoặc Shift + kéo để di chuyển, lăn chuột để phóng to.</p>
+  </div>
+</div>
 </aside>
 
 <section id="info" aria-label="Hiện trạng công trình">
@@ -860,6 +921,21 @@ function ckSvg(s, W, Hp, big) {
   });
   return o + '</svg>' + `<p class="mut" style="margin:4px 0 0;font-size:12px">Số trên mỗi cẩu: tên · cao độ đỉnh thân · ↑ đỉnh thân cao hơn sàn đang thi công (${f.n} ${fz(f.z)}). Vạch đỏ: gông. Đoạn cam: đốt vừa nâng ở bước này. Màu chữ ↑: xanh đạt, đỏ có lỗi, cam lưu ý.${big ? ' H: chiều cao thân tính từ mặt móng cẩu (giả định −2.00).' : ''}</p>`;
 }
+function tlUI() {
+  const tl = $('tl'); if (!tl) return;
+  if (!tl.children.length) {
+    let o = `<li><button class="hz" data-s="0"><small>Hiện trạng</small><b>Theo ảnh flycam</b><span>Về hiện trạng thực tế từng khu</span></button></li>`;
+    for (let s = 1; s <= 24; s++) {
+      const f = stepFloor(s), act = stepText(s).split('<br>').slice(1).join(' · ');
+      o += `<li><button data-s="${s}"><small>Bước ${String(s).padStart(2, '0')}</small><b>${s <= 1 ? 'Lắp dựng ban đầu' : 'Thi công sàn ' + f.n} · ${fz(f.z)}</b><span>${act || 'Giữ nguyên như bước trước'}</span></button></li>`;
+    }
+    tl.innerHTML = o;
+    tl.addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; ckStop(); if (+b.dataset.s === 0) $('zreset').click(); else goStep(+b.dataset.s); });
+  }
+  const P = Math.max(...ZONES.map(z => ZS[z.k].P)), live = JSON.stringify(ZS) === JSON.stringify(DEFZ);
+  tl.querySelectorAll('button').forEach(b => { const on = live ? +b.dataset.s === 0 : +b.dataset.s === CS; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  const on = tl.querySelector('button.on'); if (on && tl.offsetParent) { const pr = $('panel').getBoundingClientRect(), r = on.getBoundingClientRect(); if (r.top < pr.top + 60 || r.bottom > pr.bottom) on.scrollIntoView({ block: 'center' }); }
+}
 function ckUI() {
   const r = checkStep(CS); $('ckO').textContent = `Bước ${CS}/24`; $('ckSv').innerHTML = ckSvg(CS, 300, 400, false);
   const pr = r.pairs.map(p => { const H = CRANES[p.h], L = CRANES[p.l];
@@ -909,7 +985,7 @@ function ckStop() { clearInterval(ckTimer); ckTimer = null; $('ckPlay').textCont
 function buildCranes() {
   disposeTree(cranes); cranes.clear(); $('stepO').textContent = `${CS}/24`; $('stepD').innerHTML = stepText(CS);
   if (craneOn()) for (const c of CRANES) cranes.add(crane(c, CS));
-  ckMarks(ckUI());
+  ckMarks(ckUI()); tlUI();
   buildCPB();
 }
 // ---------- concrete placing booms (BPTC cần phân phối CC01, CC02, 03/12/2026): mast centres = centres of the R32 circles on the site plan,
@@ -1322,8 +1398,25 @@ $('cage').addEventListener('input', () => { S.cage = $('cage').value / 100; $('c
 $('sun').addEventListener('input', setSun);
 $('rot').addEventListener('change', () => { ctlP.autoRotate = $('rot').checked; });
 const panel = $('panel'); if (innerWidth <= 720) panel.classList.add('hide');
-$('tog').addEventListener('click', () => { panel.classList.toggle('hide'); $('tog').classList.toggle('on', !panel.classList.contains('hide')); });
-$('tog').classList.toggle('on', !panel.classList.contains('hide'));
+let curG = 'tien';
+const railSync = () => { const open = !panel.classList.contains('hide'); document.querySelectorAll('#rail button').forEach(b => { b.classList.toggle('on', open && b.dataset.g === curG); b.setAttribute('aria-expanded', open && b.dataset.g === curG); }); $('tog').classList.toggle('on', open); };
+function openG(g) {
+  if (g === curG && !panel.classList.contains('hide')) panel.classList.add('hide');
+  else { curG = g; panel.classList.remove('hide'); document.querySelectorAll('#panel .grp').forEach(d => d.hidden = d.dataset.g !== g); panel.scrollTop = 0; }
+  railSync();
+}
+$('rail').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) openG(b.dataset.g); });
+document.querySelectorAll('#panel .tabs').forEach(t => t.addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return; const grp = t.closest('.grp');
+  grp.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+  grp.querySelectorAll('.tp').forEach(p => p.hidden = p.dataset.t !== b.dataset.t); panel.scrollTop = 0;
+}));
+document.querySelectorAll('#panel .px').forEach(b => b.addEventListener('click', () => { panel.classList.add('hide'); railSync(); }));
+$('tog').addEventListener('click', () => { panel.classList.toggle('hide'); if (!panel.classList.contains('hide')) document.querySelectorAll('#panel .grp').forEach(d => d.hidden = d.dataset.g !== curG); railSync(); });
+railSync();
+// thanh biểu tượng và thẻ nổi nằm ngay dưới thanh tiêu đề (cao thay đổi khi nút góc nhìn xuống dòng)
+const setTop = () => document.documentElement.style.setProperty('--top', (innerWidth <= 720 ? 0 : Math.round($('bar').getBoundingClientRect().bottom + 10)) + 'px');
+setTop(); addEventListener('resize', setTop);
 $('itog').addEventListener('click', () => { const i = $('info'); if (innerWidth <= 720) { i.hidden = false; i.classList.toggle('m'); } else i.hidden = !i.hidden; });
 $('png').addEventListener('click', () => { R3.render(scene, cam); $('shotImg').src = cv.toDataURL('image/png'); $('copyMsg').textContent = 'Hoặc nhấn chuột phải vào ảnh → Lưu ảnh.'; $('shot').showModal(); });
 $('closeShot').addEventListener('click', () => $('shot').close());
