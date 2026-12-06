@@ -613,8 +613,10 @@ function autoCranes() { for (const c of CRANES) if (c.auto) {
 } }
 const cr = (c, s) => { const b = !(c.noBase || []).includes(s - 1), n = c.n[s - 1], bh = b ? 7.5 * c.nb : 0; return { b, n, H: bh + c.sl * n, top: c.z0 + bh + c.sl * n }; };
 const tieZ = t => LV[t + 1] - 1.0;
+const stepFloor = s => { const i = Math.min(STEP_P[s - 1] + 1, 27); return { i, n: NAMES(i), z: LV[i], hT: LV[i] - LV[i - 1] }; };
+const floorTxt = s => { const f = stepFloor(s); return `${f.n} ${fz(f.z)} (cao tầng ${f.hT.toFixed(2)} m)`; };
 function stepText(s) {
-  const st = s <= 1 ? 'Lắp dựng ban đầu' : `Giai đoạn thi công sàn tầng ${STEP_P[s - 1]}`, act = [];
+  const st = (s <= 1 ? 'Lắp dựng ban đầu' : `Giai đoạn thi công sàn tầng ${STEP_P[s - 1]}`) + ` · sàn ${floorTxt(s)}`, act = [];
   for (const c of CRANES) {
     const a = cr(c, s), p = s > 1 ? cr(c, s - 1) : null, t = c.ties.filter(([, f]) => f === s).map(([n]) => 'gông tầng ' + n), cb = a.b ? ` + ${c.nb > 1 ? c.nb + ' ' : ''}thân cơ bản 7.5m` : '';
     if (s === 1) t.unshift(`${a.n} thân ${c.sl}m${cb}`);
@@ -824,7 +826,7 @@ function ckUI() {
   const pr = r.pairs.map(p => { const H = CRANES[p.h], L = CRANES[p.l];
     return `<p class="${p.ok ? 'ok' : p.lv}">${H.k} trên ${L.k}: chênh ${p.dv.toFixed(1)} m · đầu cần ${L.k} cách thân ${H.k} ${p.dh.toFixed(1)} m</p>`; }).join('');
   const own = r.iss.filter(x => !/ trên |^Đầu cần/.test(x.m));
-  $('ckNow').innerHTML = `<b>Bước ${CS}</b> · ${CS <= 1 ? 'lắp dựng ban đầu' : 'thi công sàn tầng ' + STEP_P[CS - 1]} · ${r.nBad ? `<span style="color:#e03131;font-weight:600">${r.nBad} lỗi</span>` : '<span style="color:#2b8a3e;font-weight:600">không có lỗi</span>'}${r.nWr ? ` · <span style="color:#e8590c;font-weight:600">${r.nWr} lưu ý (CT10, CT11 giả định)</span>` : ''}`
+  $('ckNow').innerHTML = `<b>Bước ${CS}</b> · ${CS <= 1 ? 'lắp dựng ban đầu' : 'thi công sàn tầng ' + STEP_P[CS - 1]} · sàn ${floorTxt(CS)} · ${r.nBad ? `<span style="color:#e03131;font-weight:600">${r.nBad} lỗi</span>` : '<span style="color:#2b8a3e;font-weight:600">không có lỗi</span>'}${r.nWr ? ` · <span style="color:#e8590c;font-weight:600">${r.nWr} lưu ý (CT10, CT11 giả định)</span>` : ''}`
     + `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Các cặp cẩu chồng vùng hoạt động</p>${pr}`
     + (own.length ? `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Từng cẩu</p>` + own.map(x => `<p class="${x.lv}">${esc(x.m)}</p>`).join('') : '');
   if ($('ckDlg').open) ckTable();
@@ -832,10 +834,10 @@ function ckUI() {
 }
 function ckTable() {
   const how = $('ckShow').value, all = [];
-  let html = `<thead><tr><th>Bước</th><th>Thi công sàn</th>${CRANES.map(c => `<th style="color:${c.c}">${c.k}${c.auto ? '*' : ''}</th>`).join('')}<th>Lỗi (lưu ý)</th></tr></thead><tbody>`;
+  let html = `<thead><tr><th>Bước</th><th>Thi công sàn</th><th>Cao độ sàn</th><th>Cao tầng</th>${CRANES.map(c => `<th style="color:${c.c}">${c.k}${c.auto ? '*' : ''}</th>`).join('')}<th>Lỗi (lưu ý)</th></tr></thead><tbody>`;
   for (let s = 1; s <= 24; s++) {
     const r = checkStep(s); r.iss.forEach(x => all.push(`<p class="${x.lv}"><b>Bước ${s}</b>: ${esc(x.m)}</p>`));
-    html += `<tr data-s="${s}"${s === CS ? ' class="cur"' : ''}><td>${s}</td><td>${STEP_P[s - 1]}</td>`;
+    html += `<tr data-s="${s}"${s === CS ? ' class="cur"' : ''}><td>${s}</td><td>${stepFloor(s).n}</td><td>${fz(stepFloor(s).z)}</td><td>${stepFloor(s).hT.toFixed(2)}</td>`;
     CRANES.forEach((c, i) => {
       const a = r.st[i], p = s > 1 ? cr(c, s - 1) : null, up = !p || a.n !== p.n;
       const v = how === 'n' ? `${a.n}${a.b ? '' : ' (bỏ thân CB)'}` : how === 'top' ? fz(a.top) : how === 'clr' ? a.clr.toFixed(1) : a.free.toFixed(1);
