@@ -68,11 +68,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .lib p{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}
 .lib .lk{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px}
 .lib .lk a{color:var(--acc);font-weight:600}
-.lib .del{min-height:26px;padding:0 9px;font-size:12px;box-shadow:none}
 .lib .none{padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut);font-size:13px}
-.libf{display:grid;grid-template-columns:1fr auto;gap:6px;border-top:1px solid var(--line);padding:10px 0 4px}
-.libf p{grid-column:1/-1}.libf #libN{grid-column:1/-1}
-.libf input{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
 #panel.hide{display:none}
 
 .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
@@ -278,12 +274,7 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <div class="tp" data-t="bp" hidden><div class="lib" data-c="bp"></div></div>
   <div class="tp" data-t="mh" hidden><div class="lib" data-c="mh"></div></div>
   <div class="tp" data-t="kh" hidden><div class="lib" data-c="kh"></div></div>
-  <form id="libF" class="libf" autocomplete="off">
-    <p class="mut" style="margin:0 0 6px">Thêm tài liệu vào mục đang xem (dán link OneDrive, Google Drive…). Tài liệu thêm ở đây chỉ lưu trên máy này.</p>
-    <input id="libN" placeholder="Tên tài liệu" required maxlength="120" aria-label="Tên tài liệu">
-    <input id="libU" type="url" placeholder="https://…" required aria-label="Đường link">
-    <button type="submit">Thêm</button>
-  </form>
+  <p class="mut" style="margin:4px 0 8px">Danh mục hồ sơ chỉ để xem, do người lập trang cập nhật.</p>
 </div>
 </aside>
 
@@ -1455,27 +1446,15 @@ const LIB = [
   { c: 'mh', n: 'Mô hình kết cấu 3D CC1-2-3 (IFC)', f: '3D CC1-2-3 (0713).ifc', d: '06/12/2026', u: 'Hình học sàn, cột, vách, dầm, cầu thang của trang này' },
   { c: 'mh', n: 'Mô hình SketchUp CC1-2-3', f: '3D CC1-2-3 (0713).skp', d: '06/12/2026', u: 'Bản SketchUp cùng mô hình' },
 ];
-const LIBK = 'cc123-lib-v1';
-let libMine = []; try { libMine = JSON.parse(localStorage.getItem(LIBK)) || []; } catch (e) { }
-const libCur = () => document.querySelector('.grp[data-g=lib] .tabs button.on').dataset.t;
 function libUI() {
   document.querySelectorAll('.lib[data-c]').forEach(box => {
     const c = box.dataset.c;
     const a = LIB.filter(x => x.c === c).map(x => { const ext = x.f.split('.').pop().toLowerCase();
       return `<article><span class="ty ${ext}">${ext.toUpperCase()}</span><div class="bd"><b>${esc(x.n)}</b><code>${esc(x.f)}</code><p>Ngày: ${x.d} · Dùng cho: ${esc(x.u)}</p>`
         + `<div class="lk">${x.l ? `<a href="${esc(x.l)}" target="_blank" rel="noopener">Mở tài liệu ↗</a>` : '<span class="mut">File gốc lưu trên máy, chưa có link</span>'}</div></div></article>`; });
-    const m = libMine.map((x, i) => [x, i]).filter(([x]) => x.c === c).map(([x, i]) =>
-      `<article><span class="ty url">LINK</span><div class="bd"><b>${esc(x.n)}</b><code>${esc(x.l)}</code><div class="lk"><a href="${esc(x.l)}" target="_blank" rel="noopener">Mở tài liệu ↗</a><button class="del" data-i="${i}" aria-label="Xoá ${esc(x.n)}">Xoá</button></div></div></article>`);
-    box.innerHTML = a.concat(m).join('') || '<div class="none">Chưa có tài liệu trong mục này.</div>';
+    box.innerHTML = a.join('') || '<div class="none">Chưa có tài liệu trong mục này.</div>';
   });
 }
-document.querySelector('.grp[data-g=lib]').addEventListener('click', e => { const b = e.target.closest('.del'); if (!b) return; libMine.splice(+b.dataset.i, 1); try { localStorage.setItem(LIBK, JSON.stringify(libMine)); } catch (er) { } libUI(); });
-$('libF').addEventListener('submit', e => {
-  e.preventDefault(); const n = $('libN').value.trim(), l = $('libU').value.trim();
-  if (!n || !/^https?:\/\//i.test(l)) { $('libU').focus(); return; }
-  libMine.push({ c: libCur(), n, l }); try { localStorage.setItem(LIBK, JSON.stringify(libMine)); } catch (er) { }
-  $('libN').value = ''; $('libU').value = ''; libUI();
-});
 libUI();
 // thanh biểu tượng và thẻ nổi nằm ngay dưới thanh tiêu đề (cao thay đổi khi nút góc nhìn xuống dòng)
 const setTop = () => document.documentElement.style.setProperty('--top', (innerWidth <= 720 ? 0 : Math.round($('bar').getBoundingClientRect().bottom + 10)) + 'px');
