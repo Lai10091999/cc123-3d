@@ -147,7 +147,7 @@ dialog img{max-width:100%;max-height:70vh;display:block;border-radius:6px}
   <label class="ck"><input type="checkbox" id="shore" checked>Hiện giàn chống sàn</label>
 
   <h2>Cẩu tháp, gông và cần phân phối</h2>
-  <p class="mut">Theo bản vẽ BPTC gông cẩu tháp PA2 (04/12/2026) tòa CC01, CC02: CT6 WA-6015-8A R50, CT7 TC7525-16D R60 (có đỉnh tháp, cáp giằng), CT8 LT6520-10 R50, CT9 XGT6515B-10S R60. CT10 QTZ125 R60, CT11 QTZ160 R50 (tòa CC03) chưa có bản vẽ bước: chiều cao và gông là giả định. Đốt màu cam là đốt nâng ở bước đang xem, gông đỏ tươi là gông mới lắp.</p>
+  <p class="mut">Theo bản vẽ BPTC gông cẩu tháp PA2 (04/12/2026) tòa CC01, CC02: CT6 WA-6015-8A R50, CT7 TC7525-16D R60 (có đỉnh tháp, cáp giằng), CT8 LT6520-10 R50, CT9 XGT6515B-10S R60. CT10 QTZ125 R60, CT11 QTZ160 R50 (tòa CC03): bản vẽ không ghi chữ, số đốt đếm trên hình mặt cắt từng bước (đốt 3 m + 1 thân cơ bản 7.5 m); tầng gông CT10, CT11 bản vẽ chưa thể hiện nên là giả định. Đốt màu cam là đốt nâng ở bước đang xem, gông đỏ tươi là gông mới lắp.</p>
   <label class="ck"><input type="checkbox" id="sCT" checked>Hiện cẩu tháp và gông</label>
   <label class="ck"><input type="checkbox" id="sCPB" checked>Cần phân phối bê tông CPB1–CPB4</label>
   <p class="mut">Theo BPTC cần phân phối CC01, CC02 (03/12/2026): tầm với R32, lỗ chờ từ tầng 4 đến tầng 24, gông ở 3 sàn trên cùng và leo theo tiến độ từng khu. Tên CPB1–CPB4 do trang tự đặt.</p>
@@ -599,18 +599,19 @@ function buildEquip() {
 }
 // ---------- tower cranes + ties (BPTC gông cẩu tháp PA2 CC01, CC02, 04/12/2026): tâm thân = tâm vòng tầm với R50/R60 trên mặt bằng gông,
 // số thân từng bước theo các tờ "MẶT CẮT THI CÔNG BƯỚC n"; z0 (mặt móng cẩu) giả định −2.0 m vì cẩu đứng ngoài ranh tầng hầm.
-// n[s] = số đốt thân (dài sl) ở bước s+1; nb = số thân cơ bản 7.5m; ties: [tầng gông, bước bắt đầu]; auto = cẩu chưa có bản vẽ bước (giả định)
+// n[s] = số đốt thân (dài sl) ở bước s+1; nb = số thân cơ bản 7.5m; ties: [tầng gông, bước bắt đầu]; auto = cẩu chưa có bản vẽ bước (giả định chiều cao); tieAuto = tầng gông giả định (CT10, CT11: số đốt đếm trên hình mặt cắt từng bước, bản vẽ không ghi gông)
 const CRANES = [
   {k: "CT6", m: "WA-6015-8A", c: "#d97706", x: 197.84, y: -60.45, R: 50, dir: 93, nb: 1, sl: 2.8, n: [6, 6, 10, 10, 15, 15, 15, 17, 17, 19, 20, 20, 24, 24, 24, 24, 24, 24, 27, 32, 32, 32, 35, 35], ties: [[6, 5], [11, 9], [16, 15], [19, 20], [23, 23]], z0: -2},
   {k: "CT7", m: "TC7525-16D", cap: 1, c: "#b45309", x: 195.69, y: 9.17, R: 60, dir: -90, nb: 1, sl: 3, n: [7, 15, 15, 15, 15, 15, 21, 21, 21, 21, 21, 21, 27, 27, 27, 27, 27, 32, 32, 32, 32, 37, 37, 37], ties: [[3, 2], [9, 6], [14, 11], [18, 17], [23, 22]], z0: -2},
-  {k: "CT8", m: "LT6520-10", c: "#a16207", x: 100.91, y: 9.17, R: 50, dir: -72, nb: 2, sl: 3, n: [6, 11, 11, 11, 11, 11, 11, 20, 20, 20, 20, 20, 20, 20, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27], ties: [[3, 2], [9, 6], [13, 11], [17, 14], [22, 22]], z0: -2},
+  {k: "CT8", m: "LT6520-10", c: "#a16207", x: 100.91, y: 9.17, R: 50, dir: -72, nb: 2, sl: 3, n: [6, 11, 11, 11, 11, 11, 11, 20, 20, 20, 20, 20, 20, 20, 27, 27, 27, 27, 27, 27, 27, 27, 27, 30], ties: [[3, 2], [9, 6], [13, 11], [17, 14], [22, 22]], z0: -2},
   {k: "CT9", m: "XGT6515B-10S", c: "#c2410c", x: 136.32, y: -61.42, R: 60, dir: 124, nb: 1, sl: 3, n: [10, 10, 10, 10, 17, 17, 17, 17, 17, 24, 24, 24, 24, 24, 24, 24, 24, 26, 26, 26, 34, 34, 34, 34], ties: [[6, 5], [12, 9], [17, 14], [21, 21], [24, 24]], z0: -2},
-  {k: "CT10", m: "QTZ125", c: "#92400e", x: 13.72, y: 8.92, R: 60, dir: -59, nb: 1, sl: 2.8, auto: [5, 10, 15, 20], z0: -2},
-  {k: "CT11", m: "QTZ160", c: "#78350f", x: 39.05, y: -62.65, R: 50, dir: 96, nb: 1, sl: 2.8, auto: [5, 10, 15, 20], z0: -2}];
+  {k: "CT10", m: "QTZ125", c: "#92400e", x: 13.72, y: 8.92, R: 60, dir: -59, nb: 1, sl: 3, n: [9, 9, 9, 9, 9, 9, 18, 18, 18, 18, 18, 18, 18, 23, 23, 23, 23, 23, 23, 25, 25, 31, 31, 33], tieAuto: [6, 12, 17, 21, 24], z0: -2},
+  {k: "CT11", m: "QTZ160", c: "#78350f", x: 39.05, y: -62.65, R: 50, dir: 96, nb: 1, sl: 3, n: [5, 8, 8, 8, 15, 15, 16, 16, 16, 18, 18, 18, 18, 20, 22, 22, 23, 23, 23, 25, 25, 28, 31, 31], tieAuto: [6, 12, 17, 21, 24], z0: -2}];
 // giai đoạn thi công của từng bước: P = chỉ số sàn đã đổ (thi công sàn tầng P)
 const STEP_P = [1, 4, 4, 4, 7, 10, 10, 10, 13, 13, 15, 15, 15, 18, 18, 18, 19, 19, 19, 20, 22, 24, 24, 26];
 // cẩu CC03 (chưa có bản vẽ bước): đỉnh cẩu cao hơn sàn đang thi công ~20 m, gông ở các tầng auto khi sàn trên nó đã đổ
-function autoCranes() { for (const c of CRANES) if (c.auto) {
+function autoCranes() { for (const c of CRANES) if (c.tieAuto) c.ties = c.tieAuto.map(t => [t, Math.max(1, STEP_P.findIndex(P => P >= t + 2) + 1)]).filter(([, f]) => f > 0);
+  for (const c of CRANES) if (c.auto) {
   c.n = []; let n = 0;
   for (const P of STEP_P) { n = Math.max(n, Math.ceil((Math.max(32, LV[Math.min(P, 27)] + 20) - c.z0 - 7.5 * c.nb) / c.sl)); c.n.push(n); }
   c.ties = c.auto.map(t => [t, Math.max(1, STEP_P.findIndex(P => P >= t + 2) + 1)]).filter(([, f]) => f > 0);
@@ -622,7 +623,7 @@ const floorTxt = s => { const f = stepFloor(s); return `${f.n} ${fz(f.z)} (cao t
 function stepText(s) {
   const st = (s <= 1 ? 'Lắp dựng ban đầu' : `Giai đoạn thi công sàn tầng ${STEP_P[s - 1]}`) + ` · sàn ${floorTxt(s)}`, act = [];
   for (const c of CRANES) {
-    const a = cr(c, s), p = s > 1 ? cr(c, s - 1) : null, t = c.ties.filter(([, f]) => f === s).map(([n]) => 'gông tầng ' + n), cb = a.b ? ` + ${c.nb > 1 ? c.nb + ' ' : ''}thân cơ bản 7.5m` : '';
+    const a = cr(c, s), p = s > 1 ? cr(c, s - 1) : null, t = c.ties.filter(([, f]) => f === s).map(([n]) => 'gông tầng ' + n + (c.tieAuto ? ' (gông giả định)' : '')), cb = a.b ? ` + ${c.nb > 1 ? c.nb + ' ' : ''}thân cơ bản 7.5m` : '';
     if (s === 1) t.unshift(`${a.n} thân ${c.sl}m${cb}`);
     else if (p && (a.n !== p.n || a.b !== p.b)) t.unshift(a.n > p.n && a.b === p.b ? `nâng ${a.n - p.n} đốt (${a.n} thân ${c.sl}m${cb})` : `đổi thành ${a.n} thân ${c.sl}m${cb}`);
     if (t.length) act.push(`<b>${c.k}</b>${c.auto ? ' <i>(giả định)</i>' : ''}: ${t.join(', ')}`);
@@ -865,7 +866,7 @@ function ckUI() {
   const pr = r.pairs.map(p => { const H = CRANES[p.h], L = CRANES[p.l];
     return `<p class="${p.ok ? 'ok' : p.lv}">${H.k} trên ${L.k}: chênh ${p.dv.toFixed(1)} m · đầu cần ${L.k} cách thân ${H.k} ${p.dh.toFixed(1)} m</p>`; }).join('');
   const own = r.iss.filter(x => !/ trên |^Đầu cần/.test(x.m));
-  $('ckNow').innerHTML = `<b>Bước ${CS}</b> · ${CS <= 1 ? 'lắp dựng ban đầu' : 'thi công sàn tầng ' + STEP_P[CS - 1]} · sàn ${floorTxt(CS)} · ${r.nBad ? `<span style="color:#e03131;font-weight:600">${r.nBad} lỗi</span>` : '<span style="color:#2b8a3e;font-weight:600">không có lỗi</span>'}${r.nWr ? ` · <span style="color:#e8590c;font-weight:600">${r.nWr} lưu ý (CT10, CT11 giả định)</span>` : ''}`
+  $('ckNow').innerHTML = `<b>Bước ${CS}</b> · ${CS <= 1 ? 'lắp dựng ban đầu' : 'thi công sàn tầng ' + STEP_P[CS - 1]} · sàn ${floorTxt(CS)} · ${r.nBad ? `<span style="color:#e03131;font-weight:600">${r.nBad} lỗi</span>` : '<span style="color:#2b8a3e;font-weight:600">không có lỗi</span>'}${r.nWr ? ` · <span style="color:#e8590c;font-weight:600">${r.nWr} lưu ý (cẩu giả định)</span>` : ''}`
     + `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Chiều cao từng cẩu ở bước này</p>` + CRANES.map((c, i) => { const a = r.st[i], up = a.top - stepFloor(CS).z; return `<p style="padding-left:0;text-indent:0"><b style="color:${c.c}">${c.k}</b>${c.auto ? '*' : ''}: ${a.n} đốt ${c.sl} m${a.b ? ` + ${c.nb} thân CB 7.5 m` : ''} = ${a.H.toFixed(1)} m · đỉnh ${fz(a.top)} · cao hơn sàn ${up.toFixed(1)} m${a.ties.length ? ' · gông T' + a.ties.map(([t]) => t).join(', T') : ''}</p>`; }).join('')
     + `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Các cặp cẩu chồng vùng hoạt động</p>${pr}`
     + (own.length ? `<p class="mut" style="text-indent:0;padding:0;margin-top:6px">Từng cẩu</p>` + own.map(x => `<p class="${x.lv}">${esc(x.m)}</p>`).join('') : '');
@@ -887,7 +888,7 @@ function ckTable() {
     html += `<td>${r.nBad ? `<b style="color:#e03131">${r.nBad}</b>` : ''}${r.nWr ? ` <span style="color:#e8590c">(${r.nWr})</span>` : ''}</td></tr>`;
   }
   $('ckT').innerHTML = html + '</tbody>'; const cur = $('ckT').querySelector('tr.cur'), tw = $('ckT').parentElement; if (cur) tw.scrollTop += cur.getBoundingClientRect().top - tw.getBoundingClientRect().top - tw.clientHeight / 2 + cur.offsetHeight / 2;
-  $('ckAll').innerHTML = all.length ? `<p class="mut" style="text-indent:0;padding:0;margin-top:10px">${all.filter(x => x.includes('class="bad"')).length} lỗi, ${all.filter(x => x.includes('class="wr"')).length} lưu ý trong 24 bước. Lưu ý (!) là chỗ dính CT10, CT11*: chưa có bản vẽ bước nên chiều cao là giả định.</p>` + all.filter(x => x.includes('class="bad"')).join('') + all.filter(x => x.includes('class="wr"')).join('') : '<p class="ok">Không có lỗi trong 24 bước với các ngưỡng đang đặt.</p>';
+  $('ckAll').innerHTML = all.length ? `<p class="mut" style="text-indent:0;padding:0;margin-top:10px">${all.filter(x => x.includes('class="bad"')).length} lỗi, ${all.filter(x => x.includes('class="wr"')).length} lưu ý trong 24 bước. Lưu ý (!) là chỗ dính cẩu có chiều cao giả định (*).</p>` + all.filter(x => x.includes('class="bad"')).join('') + all.filter(x => x.includes('class="wr"')).join('') : '<p class="ok">Không có lỗi trong 24 bước với các ngưỡng đang đặt.</p>';
 }
 // đánh dấu trên mô hình: đường đỏ nối 2 đỉnh cẩu vi phạm + nhãn chênh cao
 function ckMarks(r) {
